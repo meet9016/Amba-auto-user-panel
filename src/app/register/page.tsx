@@ -4,7 +4,19 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
+import { Input } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import {
+  FieldErrors,
+  hasErrors,
+  validateEmail,
+  validateOptionalText,
+  validatePassword,
+  validatePhone,
+  validateRequiredText,
+} from "@/lib/validation";
+
+type RegisterField = "name" | "email" | "phone" | "city" | "password";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -16,15 +28,65 @@ export default function RegisterPage() {
     city: "",
     password: "",
   });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const validateField = (field: RegisterField, value: string): string | undefined => {
+    switch (field) {
+      case "name":
+        return validateRequiredText(value, "Full name", 2, 80);
+      case "email":
+        return validateEmail(value, "Email address");
+      case "phone":
+        return validatePhone(value, "Phone number", false);
+      case "city":
+        return validateOptionalText(value, "City", 2, 60);
+      case "password":
+        return validatePassword(value, "Password", 6, 100);
+    }
+  };
+
+  const handleFieldChange = (field: RegisterField, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        [field]: validateField(field, value),
+      }));
+    }
+  };
+
+  const handleFieldBlur = (field: RegisterField, value: string) => {
+    setFieldErrors((prev) => ({
+      ...prev,
+      [field]: validateField(field, value),
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const nextErrors: FieldErrors<RegisterField> = {
+      name: validateField("name", form.name),
+      email: validateField("email", form.email),
+      phone: validateField("phone", form.phone),
+      city: validateField("city", form.city),
+      password: validateField("password", form.password),
+    };
+    setFieldErrors(nextErrors);
+    if (hasErrors(nextErrors)) return;
+
     setLoading(true);
     try {
-      await register(form);
+      await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
+        city: form.city.trim() || undefined,
+        password: form.password,
+      });
       router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed");
@@ -34,87 +96,86 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
+    <div className="mx-auto flex min-h-[75vh] max-w-[460px] items-center px-4 py-12">
       <div className="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
             <UserPlus className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Create Customer Account</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              Create Customer Account
+            </h1>
+            <p className="mt-0.5 text-sm text-slate-500">
               Free bookings, wishlist &amp; status tracking
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Full Name *
-            </label>
-            <input
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Rahul Sharma"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+        <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <Input
+            label="Full Name"
+            autoComplete="name"
+            required
+            value={form.name}
+            error={fieldErrors.name}
+            onChange={(e) => handleFieldChange("name", e.target.value)}
+            onBlur={(e) => handleFieldBlur("name", e.target.value)}
+            placeholder="Rahul Sharma"
+          />
+
+          <Input
+            label="Email Address"
+            type="email"
+            autoComplete="email"
+            required
+            value={form.email}
+            error={fieldErrors.email}
+            onChange={(e) => handleFieldChange("email", e.target.value)}
+            onBlur={(e) => handleFieldBlur("email", e.target.value)}
+            placeholder="rahul@example.com"
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Phone"
+              type="tel"
+              autoComplete="tel"
+              value={form.phone}
+              error={fieldErrors.phone}
+              onChange={(e) => handleFieldChange("phone", e.target.value)}
+              onBlur={(e) => handleFieldBlur("phone", e.target.value)}
+              placeholder="+91 98XXXXXXXX"
             />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Email Address *
-            </label>
-            <input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="rahul@example.com"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
-                Phone
-              </label>
-              <input
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="+91 98XXXXXXXX"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
-                City
-              </label>
-              <input
-                value={form.city}
-                onChange={(e) => setForm({ ...form, city: e.target.value })}
-                placeholder="Mumbai"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Password (min 6 chars) *
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+            <Input
+              label="City"
+              autoComplete="address-level2"
+              value={form.city}
+              error={fieldErrors.city}
+              onChange={(e) => handleFieldChange("city", e.target.value)}
+              onBlur={(e) => handleFieldBlur("city", e.target.value)}
+              placeholder="Mumbai"
             />
           </div>
 
+          <Input
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            required
+            hint="Minimum 6 characters"
+            value={form.password}
+            error={fieldErrors.password}
+            onChange={(e) => handleFieldChange("password", e.target.value)}
+            onBlur={(e) => handleFieldBlur("password", e.target.value)}
+            placeholder="••••••••"
+          />
+
           {error && (
-            <div className="rounded-xl bg-rose-50 p-3 text-xs font-medium text-rose-700">
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700"
+            >
               {error}
             </div>
           )}
@@ -122,13 +183,13 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="w-full rounded-xl bg-blue-600 py-3 text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? "Creating account..." : "Create Free Account"}
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-slate-600">
+        <p className="mt-5 text-center text-sm text-slate-600">
           Already registered?{" "}
           <Link href="/login" className="font-semibold text-blue-600 hover:underline">
             Sign in
