@@ -37,8 +37,6 @@ export default function VehicleDetailPage() {
 
   // Free booking modal state
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [preferredDate, setPreferredDate] = useState("");
   const [customerNotes, setCustomerNotes] = useState("");
   const [bookingMsg, setBookingMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [submittingBooking, setSubmittingBooking] = useState(false);
@@ -65,7 +63,6 @@ export default function VehicleDetailPage() {
 
   useEffect(() => {
     if (user?.phone) {
-      setPhone(user.phone);
       setEnqPhone(user.phone);
     }
   }, [user]);
@@ -95,9 +92,8 @@ export default function VehicleDetailPage() {
           method: "POST",
           body: JSON.stringify({
             vehicleId: vehicle.id,
-            phone,
-            preferredDate: preferredDate ? new Date(preferredDate).toISOString() : undefined,
-            customerNotes,
+            phone: user?.phone || undefined,
+            customerNotes: customerNotes.trim() || undefined,
           }),
         }
       );
@@ -195,9 +191,8 @@ export default function VehicleDetailPage() {
                   <button
                     key={img.id}
                     onClick={() => setActiveImage(i)}
-                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                      i === activeImage ? "border-blue-600" : "border-transparent opacity-70"
-                    }`}
+                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl border-2 transition ${i === activeImage ? "border-blue-600" : "border-transparent opacity-70"
+                      }`}
                   >
                     <img
                       src={resolveMediaUrl(img.url)}
@@ -301,11 +296,10 @@ export default function VehicleDetailPage() {
               </div>
               <button
                 onClick={handleToggleWishlist}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
-                  vehicle.isWishlisted
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${vehicle.isWishlisted
                     ? "border-rose-200 bg-rose-50 text-rose-600"
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
+                  }`}
                 title="Save to Wishlist"
               >
                 <Heart className={`h-5 w-5 ${vehicle.isWishlisted ? "fill-current" : ""}`} />
@@ -431,69 +425,45 @@ export default function VehicleDetailPage() {
       {/* Free Booking Modal */}
       {bookingOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="w-full max-w-[480px] rounded-3xl bg-white p-6 shadow-2xl sm:p-7">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-xl font-bold text-slate-900">
                   Free Vehicle Booking Request
                 </h3>
-                <p className="text-xs text-emerald-600">
+                <p className="mt-0.5 text-sm font-medium text-emerald-600">
                   Zero deposit • No payment required
                 </p>
               </div>
               <button
                 onClick={() => setBookingOpen(false)}
                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                aria-label="Close booking modal"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <form onSubmit={handleBookingSubmit} className="mt-4 space-y-4">
+            <form onSubmit={handleBookingSubmit} className="mt-5 space-y-5">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Contact Phone Number *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98XXXXXXXX"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Preferred Inspection Date
-                </label>
-                <input
-                  type="date"
-                  value={preferredDate}
-                  onChange={(e) => setPreferredDate(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-2 block text-sm font-medium text-slate-700">
                   Notes for Showroom Team
                 </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
                   placeholder="Preferred visit time or questions..."
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
               </div>
 
               {bookingMsg && (
                 <div
-                  className={`rounded-xl p-3 text-xs font-medium ${
-                    bookingMsg.type === "ok"
+                  className={`rounded-xl p-3.5 text-sm font-medium ${bookingMsg.type === "ok"
                       ? "bg-emerald-50 text-emerald-700"
                       : "bg-rose-50 text-rose-700"
-                  }`}
+                    }`}
                 >
                   {bookingMsg.text}
                 </div>
@@ -502,7 +472,7 @@ export default function VehicleDetailPage() {
               <button
                 type="submit"
                 disabled={submittingBooking || bookingMsg?.type === "ok"}
-                className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                className="w-full rounded-xl bg-blue-600 py-3.5 text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
               >
                 {submittingBooking ? "Submitting..." : "Confirm Free Booking Request"}
               </button>

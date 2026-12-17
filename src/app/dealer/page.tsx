@@ -9,15 +9,37 @@ import {
   CalendarClock,
   CheckCircle2,
   Gavel,
+  Lock,
   LogOut,
+  Mail,
   Radio,
   ShieldCheck,
   Trophy,
 } from "lucide-react";
+import { Input } from "@/components/ui";
 import { useDealerAuth } from "@/context/DealerAuthContext";
 import { dealerFetch } from "@/lib/api";
 import { formatKm, formatPrice, resolveMediaUrl } from "@/lib/format";
+import {
+  FieldErrors,
+  hasErrors,
+  validateEmail,
+  validatePassword,
+  validatePhone,
+  validateRequiredText,
+} from "@/lib/validation";
 import { Auction, Bid, NotificationItem } from "@/types";
+
+type DealerLoginField = "email" | "password";
+type DealerRegField =
+  | "name"
+  | "email"
+  | "phone"
+  | "city"
+  | "dealershipName"
+  | "licenseNumber"
+  | "address"
+  | "password";
 
 function formatCountdown(endsAt: string, nowMs: number) {
   const diff = new Date(endsAt).getTime() - nowMs;
@@ -61,6 +83,8 @@ export default function DealerPortalPage() {
     licenseNumber: "",
     address: "",
   });
+  const [loginErrors, setLoginErrors] = useState<FieldErrors<DealerLoginField>>({});
+  const [regErrors, setRegErrors] = useState<FieldErrors<DealerRegField>>({});
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSuccess, setAuthSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -106,13 +130,74 @@ export default function DealerPortalPage() {
     loadDealerData();
   }, [loadDealerData]);
 
+  const validateLoginField = (
+    field: DealerLoginField,
+    value: string
+  ): string | undefined => {
+    if (field === "email") return validateEmail(value, "Dealer email");
+    return validatePassword(value, "Password", 6, 100);
+  };
+
+  const validateRegField = (
+    field: DealerRegField,
+    value: string
+  ): string | undefined => {
+    switch (field) {
+      case "name":
+        return validateRequiredText(value, "Full name", 2, 80);
+      case "email":
+        return validateEmail(value, "Email address");
+      case "phone":
+        return validatePhone(value, "Phone number", true);
+      case "city":
+        return validateRequiredText(value, "City", 2, 60);
+      case "dealershipName":
+        return validateRequiredText(value, "Dealership name", 2, 120);
+      case "licenseNumber":
+        return validateRequiredText(value, "License number", 3, 60);
+      case "address":
+        return validateRequiredText(value, "Dealership address", 5, 200);
+      case "password":
+        return validatePassword(value, "Password", 6, 100);
+    }
+  };
+
+  const handleLoginFieldChange = (field: DealerLoginField, value: string) => {
+    if (field === "email") setEmail(value);
+    else setPassword(value);
+    if (loginErrors[field]) {
+      setLoginErrors((prev) => ({
+        ...prev,
+        [field]: validateLoginField(field, value),
+      }));
+    }
+  };
+
+  const handleRegFieldChange = (field: DealerRegField, value: string) => {
+    setRegForm((prev) => ({ ...prev, [field]: value }));
+    if (regErrors[field]) {
+      setRegErrors((prev) => ({
+        ...prev,
+        [field]: validateRegField(field, value),
+      }));
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
     setAuthSuccess(null);
+
+    const nextErrors: FieldErrors<DealerLoginField> = {
+      email: validateLoginField("email", email),
+      password: validateLoginField("password", password),
+    };
+    setLoginErrors(nextErrors);
+    if (hasErrors(nextErrors)) return;
+
     setSubmitting(true);
     try {
-      await loginDealer(email, password);
+      await loginDealer(email.trim(), password);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Dealer login failed");
     } finally {
@@ -124,14 +209,38 @@ export default function DealerPortalPage() {
     e.preventDefault();
     setAuthError(null);
     setAuthSuccess(null);
+
+    const nextErrors: FieldErrors<DealerRegField> = {
+      name: validateRegField("name", regForm.name),
+      email: validateRegField("email", regForm.email),
+      phone: validateRegField("phone", regForm.phone),
+      city: validateRegField("city", regForm.city),
+      dealershipName: validateRegField("dealershipName", regForm.dealershipName),
+      licenseNumber: validateRegField("licenseNumber", regForm.licenseNumber),
+      address: validateRegField("address", regForm.address),
+      password: validateRegField("password", regForm.password),
+    };
+    setRegErrors(nextErrors);
+    if (hasErrors(nextErrors)) return;
+
     setSubmitting(true);
     try {
-      await registerDealer(regForm);
+      await registerDealer({
+        name: regForm.name.trim(),
+        email: regForm.email.trim(),
+        phone: regForm.phone.trim(),
+        city: regForm.city.trim(),
+        password: regForm.password,
+        dealershipName: regForm.dealershipName.trim(),
+        licenseNumber: regForm.licenseNumber.trim(),
+        address: regForm.address.trim(),
+      });
       setAuthSuccess(
         "Dealer application submitted! Once an admin approves your dealership, you can sign in and participate in live auctions."
       );
       setAuthTab("login");
-      setEmail(regForm.email);
+      setEmail(regForm.email.trim());
+      setRegErrors({});
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Registration failed");
     } finally {
@@ -155,70 +264,60 @@ export default function DealerPortalPage() {
   // Unauthenticated Dealer Login / Register Gate
   if (!dealer) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid items-stretch gap-8 lg:grid-cols-12">
           {/* Left info */}
-          <div className="rounded-3xl bg-slate-900 p-8 text-white lg:col-span-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-3 py-1 text-xs font-semibold text-blue-300">
-              <Gavel className="h-3.5 w-3.5" />
-              AutoVault Dealer Auction Desk
-            </div>
-            <h1 className="mt-4 text-2xl font-bold leading-snug">
-              Bid in Live Verified Car &amp; Bike Auctions
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Approved dealerships get real-time Socket.IO bidding access, full vehicle inspection reports, and transparent multi-round auction history.
-            </p>
-
-            <div className="mt-6 space-y-3 text-xs text-slate-300">
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                <span>Real-time live bidding rooms with instant outbid alerts</span>
+          <div className="flex flex-col justify-between rounded-3xl bg-slate-900 p-8 text-white shadow-lg lg:col-span-5 sm:p-9">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/15 px-3.5 py-1.5 text-xs font-semibold text-blue-300">
+                <Gavel className="h-4 w-4" />
+                AutoVault Dealer Auction Desk
               </div>
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                <span>Verified RC, insurance &amp; 140-point inspection docs</span>
-              </div>
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                <span>Track won auctions and vehicle handover status</span>
-              </div>
-            </div>
-
-            <div className="mt-8 rounded-2xl border border-slate-700 bg-slate-800/70 p-4 text-xs">
-              <p className="font-semibold text-slate-200">Demo Approved Dealers:</p>
-              <p className="mt-1.5 text-slate-300">
-                1. <span className="font-mono">dealer1@autovault.com</span> /{" "}
-                <span className="font-mono">Dealer@123</span>
+              <h1 className="mt-5 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
+                Bid in Live Verified Car &amp; Bike Auctions
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+                Approved dealerships get real-time Socket.IO bidding access, full vehicle inspection reports, and transparent multi-round auction history.
               </p>
-              <p className="mt-1 text-slate-300">
-                2. <span className="font-mono">dealer2@autovault.com</span> /{" "}
-                <span className="font-mono">Dealer@123</span>
+
+              <div className="mt-8 space-y-4 text-sm text-slate-200">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                  <span>Real-time live bidding rooms with instant outbid alerts</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                  <span>Verified RC, insurance &amp; 140-point inspection docs</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                  <span>Track won auctions and vehicle handover status</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-800/60 p-4">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+                <ShieldCheck className="h-5 w-5 text-blue-400" />
+                Verified Dealership Network
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                New dealer applications are reviewed by our admin team before live auction access is enabled.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthTab("login");
-                  setEmail("dealer1@autovault.com");
-                  setPassword("Dealer@123");
-                }}
-                className="mt-3 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-              >
-                Fill Dealer 1 Credentials
-              </button>
             </div>
           </div>
 
           {/* Right auth card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm lg:col-span-7">
-            <div className="flex gap-2 rounded-xl bg-slate-100 p-1">
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9 lg:col-span-7">
+            <div className="flex gap-2 rounded-2xl bg-slate-100 p-1.5">
               <button
                 type="button"
                 onClick={() => {
                   setAuthTab("login");
                   setAuthError(null);
+                  setLoginErrors({});
                 }}
-                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
+                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition ${
                   authTab === "login"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -231,8 +330,10 @@ export default function DealerPortalPage() {
                 onClick={() => {
                   setAuthTab("register");
                   setAuthError(null);
+                  setAuthSuccess(null);
+                  setRegErrors({});
                 }}
-                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${
+                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition ${
                   authTab === "register"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -242,157 +343,238 @@ export default function DealerPortalPage() {
               </button>
             </div>
 
+            <div className="mt-6">
+              <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                {authTab === "login"
+                  ? "Sign in to your dealer account"
+                  : "Apply for a dealer account"}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {authTab === "login"
+                  ? "Enter your approved dealer credentials to enter live auctions."
+                  : "Fill in your dealership details below to submit your application."}
+              </p>
+            </div>
+
             {authError && (
-              <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <div
+                role="alert"
+                className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+              >
                 {authError}
               </div>
             )}
             {authSuccess && (
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+              <div
+                role="status"
+                className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
+              >
                 {authSuccess}
               </div>
             )}
 
             {authTab === "login" ? (
-              <form onSubmit={handleLogin} className="mt-6 space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Dealer Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="dealer1@autovault.com"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-blue-500"
-                  />
-                </div>
+              <form noValidate onSubmit={handleLogin} className="mt-6 space-y-5">
+                <Input
+                  label="Dealer Email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  leftIcon={<Mail className="h-4 w-4" />}
+                  value={email}
+                  error={loginErrors.email}
+                  onChange={(e) => handleLoginFieldChange("email", e.target.value)}
+                  onBlur={(e) =>
+                    setLoginErrors((prev) => ({
+                      ...prev,
+                      email: validateLoginField("email", e.target.value),
+                    }))
+                  }
+                  placeholder="dealer@autovault.com"
+                  className="py-3 text-[15px]"
+                />
+                <Input
+                  label="Password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  leftIcon={<Lock className="h-4 w-4" />}
+                  value={password}
+                  error={loginErrors.password}
+                  onChange={(e) => handleLoginFieldChange("password", e.target.value)}
+                  onBlur={(e) =>
+                    setLoginErrors((prev) => ({
+                      ...prev,
+                      password: validateLoginField("password", e.target.value),
+                    }))
+                  }
+                  placeholder="••••••••"
+                  className="py-3 text-[15px]"
+                />
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                  className="w-full rounded-xl bg-blue-600 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
                 >
                   {submitting ? "Signing in..." : "Enter Dealer Auction Portal"}
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleRegister} className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Full Name
-                  </label>
-                  <input
-                    required
-                    value={regForm.name}
-                    onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={regForm.email}
-                    onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Phone
-                  </label>
-                  <input
-                    required
-                    value={regForm.phone}
-                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    City
-                  </label>
-                  <input
-                    required
-                    value={regForm.city}
-                    onChange={(e) => setRegForm({ ...regForm, city: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Dealership Name
-                  </label>
-                  <input
-                    required
-                    value={regForm.dealershipName}
-                    onChange={(e) =>
-                      setRegForm({ ...regForm, dealershipName: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    License Number
-                  </label>
-                  <input
-                    required
-                    value={regForm.licenseNumber}
-                    onChange={(e) =>
-                      setRegForm({ ...regForm, licenseNumber: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Dealership Address
-                  </label>
-                  <input
-                    required
-                    value={regForm.address}
-                    onChange={(e) => setRegForm({ ...regForm, address: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Password (min 6 chars)
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={regForm.password}
-                    onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div className="sm:col-span-2">
+              <form
+                noValidate
+                onSubmit={handleRegister}
+                className="mt-6 grid gap-4 sm:grid-cols-2"
+              >
+                <Input
+                  label="Full Name"
+                  autoComplete="name"
+                  required
+                  value={regForm.name}
+                  error={regErrors.name}
+                  onChange={(e) => handleRegFieldChange("name", e.target.value)}
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      name: validateRegField("name", e.target.value),
+                    }))
+                  }
+                  placeholder="Amit Patel"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="Email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={regForm.email}
+                  error={regErrors.email}
+                  onChange={(e) => handleRegFieldChange("email", e.target.value)}
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      email: validateRegField("email", e.target.value),
+                    }))
+                  }
+                  placeholder="amit@dealership.com"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="Phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  value={regForm.phone}
+                  error={regErrors.phone}
+                  onChange={(e) => handleRegFieldChange("phone", e.target.value)}
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      phone: validateRegField("phone", e.target.value),
+                    }))
+                  }
+                  placeholder="+91 98XXXXXXXX"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="City"
+                  autoComplete="address-level2"
+                  required
+                  value={regForm.city}
+                  error={regErrors.city}
+                  onChange={(e) => handleRegFieldChange("city", e.target.value)}
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      city: validateRegField("city", e.target.value),
+                    }))
+                  }
+                  placeholder="Mumbai"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="Dealership Name"
+                  required
+                  value={regForm.dealershipName}
+                  error={regErrors.dealershipName}
+                  onChange={(e) =>
+                    handleRegFieldChange("dealershipName", e.target.value)
+                  }
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      dealershipName: validateRegField(
+                        "dealershipName",
+                        e.target.value
+                      ),
+                    }))
+                  }
+                  placeholder="Patel Motors Pvt Ltd"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="License Number"
+                  required
+                  value={regForm.licenseNumber}
+                  error={regErrors.licenseNumber}
+                  onChange={(e) =>
+                    handleRegFieldChange("licenseNumber", e.target.value)
+                  }
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      licenseNumber: validateRegField(
+                        "licenseNumber",
+                        e.target.value
+                      ),
+                    }))
+                  }
+                  placeholder="DL-MH-2024-001"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="Dealership Address"
+                  containerClassName="sm:col-span-2"
+                  required
+                  value={regForm.address}
+                  error={regErrors.address}
+                  onChange={(e) => handleRegFieldChange("address", e.target.value)}
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      address: validateRegField("address", e.target.value),
+                    }))
+                  }
+                  placeholder="Plot 14, Link Road, Andheri West"
+                  className="py-2.5 text-[15px]"
+                />
+                <Input
+                  label="Password"
+                  type="password"
+                  autoComplete="new-password"
+                  containerClassName="sm:col-span-2"
+                  required
+                  hint="Minimum 6 characters"
+                  value={regForm.password}
+                  error={regErrors.password}
+                  onChange={(e) => handleRegFieldChange("password", e.target.value)}
+                  onBlur={(e) =>
+                    setRegErrors((prev) => ({
+                      ...prev,
+                      password: validateRegField("password", e.target.value),
+                    }))
+                  }
+                  placeholder="••••••••"
+                  className="py-2.5 text-[15px]"
+                />
+                <div className="pt-1 sm:col-span-2">
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                    className="w-full rounded-xl bg-slate-900 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
                   >
-                    {submitting ? "Submitting Application..." : "Submit Dealer Application"}
+                    {submitting
+                      ? "Submitting Application..."
+                      : "Submit Dealer Application"}
                   </button>
                 </div>
               </form>

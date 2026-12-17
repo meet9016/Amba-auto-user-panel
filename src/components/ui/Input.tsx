@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
+import { twMerge } from "tailwind-merge";
 import { FormField } from "./FormField";
 
 export interface InputProps
@@ -64,7 +65,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             required={required}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
-            className={`w-full rounded-xl border py-2.5 text-sm outline-none transition disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${paddingClasses} ${stateClasses} ${className}`}
+            className={twMerge(
+              "w-full rounded-xl border py-2.5 text-sm outline-none transition disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500",
+              paddingClasses,
+              stateClasses,
+              className
+            )}
             {...props}
           />
           {rightElement && (

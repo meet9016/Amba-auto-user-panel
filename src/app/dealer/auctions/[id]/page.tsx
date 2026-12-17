@@ -15,6 +15,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { Input } from "@/components/ui";
 import { useDealerAuth } from "@/context/DealerAuthContext";
 import { dealerFetch, getDealerToken } from "@/lib/api";
 import { formatKm, formatPrice, resolveMediaUrl } from "@/lib/format";
@@ -32,6 +33,7 @@ export default function DealerLiveAuctionRoomPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [bidError, setBidError] = useState<string | null>(null);
+  const [bidFieldError, setBidFieldError] = useState<string | undefined>(undefined);
   const [bidSuccess, setBidSuccess] = useState<string | null>(null);
   const [bidAmount, setBidAmount] = useState<string>("");
   const [placingBid, setPlacingBid] = useState(false);
@@ -167,15 +169,40 @@ export default function DealerLiveAuctionRoomPage() {
     };
   }, [id, dealer, loadAuction]);
 
+  const validateBidAmount = (raw: string): string | undefined => {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return "Bid amount is required";
+    }
+    const amount = Number(trimmed);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return "Please enter a valid bid amount";
+    }
+    if (auction) {
+      const minBid =
+        auction.currentHighestBid !== null &&
+        auction.currentHighestBid !== undefined
+          ? auction.currentHighestBid + auction.bidIncrement
+          : auction.startingPrice;
+      if (amount < minBid) {
+        return `Bid must be at least ${formatPrice(minBid)}`;
+      }
+    }
+    return undefined;
+  };
+
   const placeDealerBid = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auction || !id) return;
-    const amount = Number(bidAmount);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setBidError("Please enter a valid bid amount");
+
+    const fieldErr = validateBidAmount(bidAmount);
+    setBidFieldError(fieldErr);
+    if (fieldErr) {
+      setBidError(null);
       return;
     }
 
+    const amount = Number(bidAmount.trim());
     setBidError(null);
     setBidSuccess(null);
     setPlacingBid(true);
@@ -501,7 +528,7 @@ export default function DealerLiveAuctionRoomPage() {
             )}
 
             {auction.status === "LIVE" ? (
-              <form onSubmit={placeDealerBid} className="mt-5 space-y-4">
+              <form noValidate onSubmit={placeDealerBid} className="mt-5 space-y-4">
                 <div className="flex items-center justify-between text-xs text-slate-600">
                   <span>Min next bid: {formatPrice(minRequired)}</span>
                   <span>Step: +{formatPrice(auction.bidIncrement)}</span>
@@ -515,7 +542,11 @@ export default function DealerLiveAuctionRoomPage() {
                       <button
                         key={mult}
                         type="button"
-                        onClick={() => setBidAmount(String(preset))}
+                        onClick={() => {
+                          setBidAmount(String(preset));
+                          setBidFieldError(undefined);
+                          setBidError(null);
+                        }}
                         className="rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-800 hover:border-blue-400 hover:bg-blue-50"
                       >
                         {formatPrice(preset)}
@@ -524,20 +555,24 @@ export default function DealerLiveAuctionRoomPage() {
                   })}
                 </div>
 
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase text-slate-600">
-                    Your Bid Amount (INR)
-                  </label>
-                  <input
-                    type="number"
-                    min={minRequired}
-                    step={1000}
-                    required
-                    value={bidAmount}
-                    onChange={(e) => setBidAmount(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-base font-bold text-slate-900 outline-none focus:border-blue-500"
-                  />
-                </div>
+                <Input
+                  label="Your Bid Amount (INR)"
+                  type="number"
+                  required
+                  value={bidAmount}
+                  error={bidFieldError}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setBidAmount(nextVal);
+                    if (bidFieldError) {
+                      setBidFieldError(validateBidAmount(nextVal));
+                    }
+                  }}
+                  onBlur={(e) => {
+                    setBidFieldError(validateBidAmount(e.target.value));
+                  }}
+                  className="py-3 text-base font-bold text-slate-900"
+                />
 
                 {bidError && (
                   <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
