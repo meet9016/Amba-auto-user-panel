@@ -234,7 +234,7 @@ export default function DealerLiveAuctionRoomPage() {
   if (authLoading || loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+        <div className="h-96 animate-pulse rounded-xl bg-slate-100" />
       </div>
     );
   }
@@ -317,7 +317,7 @@ export default function DealerLiveAuctionRoomPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left column: Vehicle + Bid History */}
         <div className="space-y-6 lg:col-span-7">
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
             <div className="relative h-72 bg-slate-100 sm:h-80">
               <img
                 src={primaryImage}
@@ -325,20 +325,20 @@ export default function DealerLiveAuctionRoomPage() {
                 className="h-full w-full object-cover"
               />
               <div className="absolute left-4 top-4 flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 px-3 py-1 text-xs font-semibold text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-slate-900/90 px-3 py-1 text-xs font-semibold text-white">
                   {auction.status === "LIVE" && (
                     <Radio className="h-3.5 w-3.5 animate-pulse text-rose-400" />
                   )}
                   {auction.status.replaceAll("_", " ")}
                 </span>
-                <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-slate-900">
+                <span className="rounded-md bg-white/95 px-3 py-1 text-xs font-bold text-slate-900">
                   Round {auction.roundNumber}
                 </span>
               </div>
             </div>
 
             <div className="p-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+              <p className="text-xs font-semibold tracking-wide text-blue-600">
                 {auction.auctionCode} • {auction.vehicle?.code}
               </p>
               <h1 className="mt-1 text-2xl font-bold text-slate-900">
@@ -349,7 +349,7 @@ export default function DealerLiveAuctionRoomPage() {
               </p>
 
               {auction.vehicle && (
-                <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-xs sm:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-4">
                   <div>
                     <span className="text-slate-500">Year</span>
                     <p className="mt-0.5 font-bold text-slate-900">
@@ -379,7 +379,7 @@ export default function DealerLiveAuctionRoomPage() {
 
               {auction.vehicle?.documents && auction.vehicle.documents.length > 0 && (
                 <div className="mt-5">
-                  <p className="mb-2 text-xs font-semibold uppercase text-slate-500">
+                  <p className="mb-2 text-xs font-semibold text-slate-500">
                     Vehicle Documents
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -403,7 +403,7 @@ export default function DealerLiveAuctionRoomPage() {
           </div>
 
           {/* Live Bid Feed */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
               <Gavel className="h-4 w-4 text-blue-600" />
               Round {auction.roundNumber} Live Bids ({auction.bids?.length ?? 0})
@@ -431,7 +431,7 @@ export default function DealerLiveAuctionRoomPage() {
                             b.dealer?.name ||
                             "Dealer"}
                           {mine && (
-                            <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                            <span className="ml-2 rounded-md bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
                               YOU
                             </span>
                           )}
@@ -445,7 +445,7 @@ export default function DealerLiveAuctionRoomPage() {
                           {formatPrice(b.amount)}
                         </p>
                         {idx === 0 && (
-                          <span className="text-[11px] font-semibold text-emerald-700">
+                          <span className="text-xs font-semibold text-emerald-700">
                             Highest Bid
                           </span>
                         )}
@@ -459,7 +459,7 @@ export default function DealerLiveAuctionRoomPage() {
 
           {/* Multi-round history */}
           {roundsHistory.length > 1 && (
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <History className="h-4 w-4 text-slate-600" />
                 Previous Rounds History
@@ -492,25 +492,25 @@ export default function DealerLiveAuctionRoomPage() {
 
         {/* Right column: Bidding Console */}
         <div className="lg:col-span-5">
-          <div className="sticky top-24 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <span className="text-xs font-semibold tracking-wide text-slate-500">
                 {auction.status === "SCHEDULED" ? "Starts In" : "Time Remaining"}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                 <Clock className="h-3.5 w-3.5" />
                 {countdown}
               </span>
             </div>
 
-            <div className="mt-5 rounded-2xl bg-slate-900 p-5 text-white">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            <div className="mt-5 rounded-xl bg-slate-900 p-5 text-white">
+              <p className="text-xs font-medium tracking-wide text-slate-300">
                 {auction.currentHighestBid ? "Current Highest Bid" : "Starting Bid"}
               </p>
               <p className="mt-1 text-3xl font-bold">
                 {formatPrice(auction.currentHighestBid ?? auction.startingPrice)}
               </p>
-              <p className="mt-2 text-xs text-slate-300">
+              <p className="mt-2 text-sm text-slate-300">
                 {auction.highestBidder
                   ? `Leading: ${
                       auction.highestBidder.dealerProfile?.dealershipName ||
@@ -529,7 +529,7 @@ export default function DealerLiveAuctionRoomPage() {
 
             {auction.status === "LIVE" ? (
               <form noValidate onSubmit={placeDealerBid} className="mt-5 space-y-4">
-                <div className="flex items-center justify-between text-xs text-slate-600">
+                <div className="flex items-center justify-between text-sm text-slate-600">
                   <span>Min next bid: {formatPrice(minRequired)}</span>
                   <span>Step: +{formatPrice(auction.bidIncrement)}</span>
                 </div>
@@ -547,7 +547,7 @@ export default function DealerLiveAuctionRoomPage() {
                           setBidFieldError(undefined);
                           setBidError(null);
                         }}
-                        className="rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold text-slate-800 hover:border-blue-400 hover:bg-blue-50"
+                        className="rounded-lg border border-slate-200 bg-slate-50 py-2 text-sm font-semibold text-slate-800 hover:border-blue-400 hover:bg-blue-50"
                       >
                         {formatPrice(preset)}
                       </button>
@@ -575,12 +575,12 @@ export default function DealerLiveAuctionRoomPage() {
                 />
 
                 {bidError && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700">
                     {bidError}
                   </div>
                 )}
                 {bidSuccess && (
-                  <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700">
+                  <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700">
                     <CheckCircle2 className="h-4 w-4" />
                     {bidSuccess}
                   </div>
@@ -600,7 +600,7 @@ export default function DealerLiveAuctionRoomPage() {
                 </button>
               </form>
             ) : (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center text-sm text-slate-600">
+              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm text-slate-600">
                 {auction.status === "SCHEDULED"
                   ? `Bidding opens at ${new Date(auction.startsAt).toLocaleString()}`
                   : auction.status === "APPROVED"

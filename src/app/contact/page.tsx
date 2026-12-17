@@ -39,7 +39,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-10 max-w-2xl">
-        <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+        <span className="text-xs font-semibold tracking-wide text-blue-600">
           Customer Support &amp; Enquiries
         </span>
         <h1 className="mt-1 text-3xl font-bold text-slate-900">
@@ -53,7 +53,7 @@ export default function ContactPage() {
 
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
-          <div className="rounded-3xl bg-slate-900 p-7 text-white">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-7 text-white">
             <h2 className="text-lg font-bold">Flagship Showroom Hub</h2>
             <div className="mt-6 space-y-5 text-sm text-slate-300">
               <div className="flex items-start gap-3">
@@ -90,11 +90,11 @@ export default function ContactPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-3xl border border-slate-200 bg-white p-7 shadow-xs lg:col-span-7"
+          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-7 shadow-xs lg:col-span-7"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
                 Your Name *
               </label>
               <input
@@ -105,7 +105,7 @@ export default function ContactPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
                 Email Address *
               </label>
               <input
@@ -120,7 +120,7 @@ export default function ContactPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
                 Phone Number *
               </label>
               <input
@@ -132,7 +132,7 @@ export default function ContactPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
                 Subject *
               </label>
               <input
@@ -146,7 +146,7 @@ export default function ContactPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
               Message *
             </label>
             <textarea
@@ -160,12 +160,12 @@ export default function ContactPage() {
           </div>
 
           {sent && (
-            <div className="rounded-xl bg-emerald-50 p-3.5 text-xs font-medium text-emerald-700">
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-700">
               Thank you! Your enquiry has been sent to our showroom team.
             </div>
           )}
           {error && (
-            <div className="rounded-xl bg-rose-50 p-3.5 text-xs font-medium text-rose-700">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-700">
               {error}
             </div>
           )}

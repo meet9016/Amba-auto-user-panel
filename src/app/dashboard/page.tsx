@@ -125,22 +125,22 @@ export default function CustomerDashboardPage() {
 
       {/* Overview Stats */}
       <div className="mb-8 grid gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Total Bookings</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <p className="text-sm font-medium text-slate-500">Total Bookings</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">{bookings.length}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Confirmed Bookings</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <p className="text-sm font-medium text-slate-500">Confirmed Bookings</p>
           <p className="mt-1 text-2xl font-bold text-emerald-600">
             {bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED").length}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Saved Wishlist</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <p className="text-sm font-medium text-slate-500">Saved Wishlist</p>
           <p className="mt-1 text-2xl font-bold text-rose-600">{wishlist.length}</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">Unread Alerts</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <p className="text-sm font-medium text-slate-500">Unread Alerts</p>
           <p className="mt-1 text-2xl font-bold text-blue-600">{unreadCount}</p>
         </div>
       </div>
@@ -178,20 +178,20 @@ export default function CustomerDashboardPage() {
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-100" />
       ) : (
         <>
           {/* Bookings Tab */}
           {tab === "bookings" && (
             <div className="space-y-4">
               {bookings.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs">
                   <p className="text-sm font-medium text-slate-700">
                     You have not made any free booking requests yet.
                   </p>
                   <Link
                     href="/cars"
-                    className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white"
+                    className="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                   >
                     Browse Available Vehicles
                   </Link>
@@ -200,7 +200,7 @@ export default function CustomerDashboardPage() {
                 bookings.map((b) => (
                   <div
                     key={b.id}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center"
                   >
                     <div className="flex items-center gap-4">
                       <img
@@ -222,7 +222,7 @@ export default function CustomerDashboardPage() {
                           {formatPrice(b.vehicle.price)}
                         </p>
                         {b.adminNotes && (
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-sm text-slate-600">
                             Admin note: {b.adminNotes}
                           </p>
                         )}
@@ -231,7 +231,7 @@ export default function CustomerDashboardPage() {
 
                     <div className="flex flex-col items-start gap-2 sm:items-end">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold ${
                           b.status === "CONFIRMED" || b.status === "COMPLETED"
                             ? "bg-emerald-50 text-emerald-700"
                             : b.status === "PENDING"
@@ -248,13 +248,13 @@ export default function CustomerDashboardPage() {
                         )}
                         {b.status}
                       </span>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs text-slate-500">
                         Requested {new Date(b.createdAt).toLocaleDateString()}
                       </p>
                       {(b.status === "PENDING" || b.status === "CONFIRMED") && (
                         <button
                           onClick={() => handleCancelBooking(b.id)}
-                          className="text-xs font-semibold text-rose-600 hover:underline"
+                          className="text-sm font-semibold text-rose-600 hover:underline"
                         >
                           Cancel Request
                         </button>
@@ -276,7 +276,7 @@ export default function CustomerDashboardPage() {
                   <Link
                     key={w.id}
                     href={`/vehicles/${w.vehicle.id}`}
-                    className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:shadow-md"
+                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300 hover:shadow-sm"
                   >
                     <img
                       src={resolveMediaUrl(w.vehicle.images?.[0]?.url)}
@@ -306,17 +306,17 @@ export default function CustomerDashboardPage() {
                 enquiries.map((e) => (
                   <div
                     key={e.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5"
+                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-sm font-bold text-slate-900">{e.subject}</h3>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                      <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                         {e.status}
                       </span>
                     </div>
                     <p className="mt-2 text-sm text-slate-600">{e.message}</p>
                     {e.adminReply && (
-                      <div className="mt-3 rounded-xl bg-blue-50 p-3 text-xs text-blue-800">
+                      <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
                         <strong>Showroom Reply:</strong> {e.adminReply}
                       </div>
                     )}
@@ -333,7 +333,7 @@ export default function CustomerDashboardPage() {
                 <div className="flex justify-end">
                   <button
                     onClick={handleMarkAllRead}
-                    className="text-xs font-semibold text-blue-600 hover:underline"
+                    className="text-sm font-semibold text-blue-600 hover:underline"
                   >
                     Mark all as read
                   </button>
@@ -345,7 +345,7 @@ export default function CustomerDashboardPage() {
                 notifications.map((n) => (
                   <div
                     key={n.id}
-                    className={`rounded-2xl border p-4 ${
+                    className={`rounded-xl border p-4 ${
                       n.isRead
                         ? "border-slate-200 bg-white"
                         : "border-blue-200 bg-blue-50/50"
@@ -353,11 +353,11 @@ export default function CustomerDashboardPage() {
                   >
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-semibold text-slate-900">{n.title}</h4>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-xs text-slate-500">
                         {new Date(n.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-600">{n.message}</p>
+                    <p className="mt-1 text-sm text-slate-600">{n.message}</p>
                   </div>
                 ))
               )}
@@ -368,10 +368,10 @@ export default function CustomerDashboardPage() {
           {tab === "profile" && (
             <form
               onSubmit={handleProfileSave}
-              className="max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6"
+              className="max-w-lg space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
             >
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
                   Full Name
                 </label>
                 <input
@@ -382,7 +382,7 @@ export default function CustomerDashboardPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
                   Email (read-only)
                 </label>
                 <input
@@ -393,7 +393,7 @@ export default function CustomerDashboardPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
                     Phone
                   </label>
                   <input
@@ -403,7 +403,7 @@ export default function CustomerDashboardPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
                     City
                   </label>
                   <input
@@ -414,7 +414,7 @@ export default function CustomerDashboardPage() {
                 </div>
               </div>
               {profileMsg && (
-                <p className="rounded-xl bg-emerald-50 p-3 text-xs font-medium text-emerald-700">
+                <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
                   {profileMsg}
                 </p>
               )}

@@ -30,17 +30,17 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-white">
             <Car className="h-5 w-5 text-blue-400" />
           </div>
           <div>
             <span className="text-lg font-bold tracking-tight text-slate-900">
               Auto<span className="text-blue-600">Vault</span>
             </span>
-            <p className="hidden text-[10px] font-medium uppercase tracking-widest text-slate-500 sm:block">
+            <p className="hidden text-[11px] font-medium text-slate-500 sm:block">
               Certified Cars &amp; Bikes
             </p>
           </div>
@@ -57,9 +57,9 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`rounded-lg px-3.5 py-2 text-[15px] font-medium transition-colors ${
                   active
-                    ? "bg-blue-50 text-blue-700"
+                    ? "bg-slate-900 text-white"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
@@ -70,26 +70,26 @@ export function Navbar() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           {user ? (
             <>
               <Link
                 href="/wishlist"
-                className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-rose-600"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 hover:text-rose-600"
                 title="Wishlist"
               >
                 <Heart className="h-5 w-5" />
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 <LayoutDashboard className="h-4 w-4 text-blue-400" />
                 <span>{user.name.split(" ")[0]}</span>
               </Link>
               <button
                 onClick={logout}
-                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
                 title="Logout"
               >
                 <LogOut className="h-4 w-4" />
@@ -99,13 +99,13 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-xl px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
                 <UserCircle2 className="h-4 w-4" />
                 Create Account

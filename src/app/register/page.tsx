@@ -97,7 +97,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto flex min-h-[75vh] max-w-[460px] items-center px-4 py-12">
-      <div className="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
+      <div className="w-full rounded-2xl border border-slate-200 bg-white p-7 shadow-xs sm:p-8">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
             <UserPlus className="h-5 w-5" />

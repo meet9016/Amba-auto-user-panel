@@ -3,14 +3,14 @@ import { Car, CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
+    <footer className="border-t border-slate-800 bg-slate-950 text-slate-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
               <Car className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold text-white">AutoVault</span>
+            <span className="text-lg font-bold tracking-tight text-white">AutoVault</span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
             Certified pre-owned cars and bikes with verified documentation,
@@ -19,7 +19,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="text-sm font-semibold text-white">
             Explore Inventory
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
@@ -47,7 +47,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="text-sm font-semibold text-white">
             Buyer Assurance
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
@@ -71,7 +71,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="text-sm font-semibold text-white">
             Showroom Support
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
@@ -91,7 +91,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500">
+      <div className="border-t border-slate-800/80 py-5 text-center text-sm text-slate-500">
         © {new Date().getFullYear()} AutoVault Vehicle Marketplace. All rights reserved.
       </div>
     </footer>

@@ -94,21 +94,21 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
   const filterPanel = (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
           <Filter className="h-4 w-4 text-blue-600" />
           Filter {defaultType === "CAR" ? "Cars" : "Bikes"}
         </h3>
         <button
           onClick={resetFilters}
-          className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline"
         >
-          <RotateCcw className="h-3 w-3" />
+          <RotateCcw className="h-3.5 w-3.5" />
           Reset
         </button>
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600">
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
           Brand
         </label>
         <select
@@ -129,7 +129,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600">
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
           Fuel Type
         </label>
         <select
@@ -150,7 +150,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600">
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
           Transmission
         </label>
         <select
@@ -170,7 +170,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600">
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
           Max Budget (INR)
         </label>
         <select
@@ -200,7 +200,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600">
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
           Minimum Year
         </label>
         <select
@@ -220,7 +220,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600">
+        <label className="mb-1.5 block text-sm font-medium text-slate-700">
           Availability
         </label>
         <select
@@ -243,9 +243,9 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       {/* Header Banner */}
-      <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+      <div className="mb-8 flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-blue-300">
+          <div className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-medium text-blue-300">
             {defaultType === "CAR" ? (
               <Car className="h-3.5 w-3.5" />
             ) : (
@@ -288,7 +288,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
 
       <div className="grid gap-8 lg:grid-cols-4">
         {/* Desktop Sidebar */}
-        <aside className="hidden h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:block">
+        <aside className="hidden h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:block">
           {filterPanel}
         </aside>
 
@@ -341,7 +341,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-slate-100"
+                  className="h-80 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
                 />
               ))}
             </div>
@@ -376,7 +376,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
               )}
             </>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+            <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
               <p className="text-base font-semibold text-slate-800">
                 No vehicles match your selected filters
               </p>

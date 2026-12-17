@@ -256,7 +256,7 @@ export default function DealerPortalPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+        <div className="h-64 animate-pulse rounded-xl bg-slate-100" />
       </div>
     );
   }
@@ -267,9 +267,9 @@ export default function DealerPortalPage() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid items-stretch gap-8 lg:grid-cols-12">
           {/* Left info */}
-          <div className="flex flex-col justify-between rounded-3xl bg-slate-900 p-8 text-white shadow-lg lg:col-span-5 sm:p-9">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-8 text-white shadow-xs lg:col-span-5 sm:p-9">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/25 bg-blue-500/15 px-3.5 py-1.5 text-xs font-semibold text-blue-300">
+              <div className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-blue-300">
                 <Gavel className="h-4 w-4" />
                 AutoVault Dealer Auction Desk
               </div>
@@ -296,20 +296,20 @@ export default function DealerPortalPage() {
               </div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-800/60 p-4">
+            <div className="mt-8 rounded-xl border border-slate-800 bg-slate-800/60 p-4">
               <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
                 <ShieldCheck className="h-5 w-5 text-blue-400" />
                 Verified Dealership Network
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
                 New dealer applications are reviewed by our admin team before live auction access is enabled.
               </p>
             </div>
           </div>
 
           {/* Right auth card */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9 lg:col-span-7">
-            <div className="flex gap-2 rounded-2xl bg-slate-100 p-1.5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs sm:p-9 lg:col-span-7">
+            <div className="flex gap-2 rounded-xl bg-slate-100 p-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -590,9 +590,9 @@ export default function DealerPortalPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Dealer Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-slate-900 p-6 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-white">
         <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
@@ -600,12 +600,12 @@ export default function DealerPortalPage() {
               <h1 className="text-xl font-bold">
                 {dealer.dealerProfile?.dealershipName || dealer.name}
               </h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Approved Dealer
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-300">
+            <p className="mt-0.5 text-sm text-slate-300">
               {dealer.name} • {dealer.email} • {dealer.dealerProfile?.city || dealer.city}
             </p>
           </div>
@@ -681,12 +681,12 @@ export default function DealerPortalPage() {
         {dataLoading ? (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-100" />
+              <div key={i} className="h-80 animate-pulse rounded-xl bg-slate-100" />
             ))}
           </div>
         ) : activeTab === "auctions" ? (
           auctions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
+            <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500 shadow-xs">
               No auctions match the selected filter right now.
             </div>
           ) : (
@@ -698,7 +698,7 @@ export default function DealerPortalPage() {
                 return (
                   <div
                     key={a.id}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+                    className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300 hover:shadow-md"
                   >
                     <div className="relative h-48 bg-slate-100">
                       <img
@@ -707,7 +707,7 @@ export default function DealerPortalPage() {
                         className="h-full w-full object-cover"
                       />
                       <span
-                        className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${auctionBadge(
+                        className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${auctionBadge(
                           a.status
                         )}`}
                       >
@@ -716,13 +716,13 @@ export default function DealerPortalPage() {
                         )}
                         {a.status.replaceAll("_", " ")}
                       </span>
-                      <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-white">
+                      <span className="absolute right-3 top-3 rounded-md bg-slate-900/85 px-2.5 py-1 text-xs font-medium text-white">
                         Round {a.roundNumber}
                       </span>
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-[13px] font-medium text-slate-500">
                         {a.auctionCode} • {a.vehicle?.year} •{" "}
                         {a.vehicle ? formatKm(a.vehicle.mileageKm) : ""}
                       </p>
@@ -732,7 +732,7 @@ export default function DealerPortalPage() {
 
                       <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
                         <div>
-                          <p className="text-[11px] font-medium uppercase text-slate-500">
+                          <p className="text-xs font-medium text-slate-500">
                             {a.currentHighestBid ? "Highest Bid" : "Starting Price"}
                           </p>
                           <p className="text-base font-bold text-slate-900">
@@ -740,7 +740,7 @@ export default function DealerPortalPage() {
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] font-medium uppercase text-slate-500">
+                          <p className="text-xs font-medium text-slate-500">
                             {a.status === "SCHEDULED" ? "Starts At" : "Time Left"}
                           </p>
                           <p className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
@@ -752,13 +752,13 @@ export default function DealerPortalPage() {
                         </div>
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
+                      <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
                         <span>Increment: {formatPrice(a.bidIncrement)}</span>
                         <span>{a._count?.bids ?? 0} bids</span>
                       </div>
 
                       {isHighest && (
-                        <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+                        <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700">
                           You currently hold the highest bid!
                         </div>
                       )}
@@ -788,7 +788,7 @@ export default function DealerPortalPage() {
                   {wonAuctions.map((w) => (
                     <div
                       key={w.id}
-                      className="flex items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4"
+                      className="flex items-center gap-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4"
                     >
                       <img
                         src={resolveMediaUrl(w.vehicle?.images?.[0]?.url)}
@@ -796,14 +796,14 @@ export default function DealerPortalPage() {
                         className="h-20 w-28 rounded-xl object-cover"
                       />
                       <div className="flex-1">
-                        <p className="text-xs font-semibold text-emerald-700">
+                        <p className="text-sm font-semibold text-emerald-700">
                           {w.auctionCode} • APPROVED
                         </p>
                         <h3 className="font-bold text-slate-900">{w.vehicle?.title}</h3>
                         <p className="mt-1 text-sm font-semibold text-slate-800">
                           Winning Bid: {formatPrice(w.currentHighestBid || 0)}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-600">
+                        <p className="mt-0.5 text-sm text-slate-600">
                           Handover: {w.vehicle?.handover?.status || "PENDING_HANDOVER"}
                         </p>
                       </div>
@@ -813,7 +813,7 @@ export default function DealerPortalPage() {
               </div>
             )}
 
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
               <div className="border-b border-slate-100 px-5 py-4">
                 <h2 className="font-bold text-slate-900">My Bid History</h2>
               </div>
@@ -851,11 +851,11 @@ export default function DealerPortalPage() {
                             {formatPrice(b.amount)}
                           </td>
                           <td className="px-5 py-3">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                            <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
                               {b.isWinning ? "Winning Bid" : b.auction?.status}
                             </span>
                           </td>
-                          <td className="px-5 py-3 text-xs text-slate-500">
+                          <td className="px-5 py-3 text-sm text-slate-500">
                             {new Date(b.createdAt).toLocaleString()}
                           </td>
                         </tr>
@@ -867,13 +867,13 @@ export default function DealerPortalPage() {
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <h2 className="font-bold text-slate-900">Dealer Notifications</h2>
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
-                  className="text-xs font-semibold text-blue-600 hover:underline"
+                  className="text-sm font-semibold text-blue-600 hover:underline"
                 >
                   Mark all as read
                 </button>
