@@ -18,11 +18,9 @@ import {
 import { Input } from "@/components/ui";
 import { useDealerAuth } from "@/context/DealerAuthContext";
 import { dealerFetch, getDealerToken } from "@/lib/api";
+import { getBackendUrl } from "@/lib/config";
 import { formatKm, formatPrice, resolveMediaUrl } from "@/lib/format";
 import { Auction, Bid } from "@/types";
-
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
 export default function DealerLiveAuctionRoomPage() {
   const { id } = useParams<{ id: string }>();
@@ -103,9 +101,10 @@ export default function DealerLiveAuctionRoomPage() {
   useEffect(() => {
     if (!id || !dealer) return;
     const token = getDealerToken();
-    if (!token) return;
+    const backendUrl = getBackendUrl();
+    if (!token || !backendUrl) return;
 
-    const socket = io(BACKEND_URL, {
+    const socket = io(backendUrl, {
       auth: { token },
       transports: ["websocket", "polling"],
     });

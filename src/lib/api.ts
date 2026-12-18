@@ -1,5 +1,4 @@
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+import { getApiUrl } from "@/lib/config";
 
 function getStoredToken(key: string): string | null {
   if (typeof window === "undefined") return null;
@@ -36,7 +35,14 @@ async function requestWithToken<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const apiUrl = getApiUrl();
+  if (!apiUrl) {
+    throw new Error(
+      "API URL is not configured. Set NEXT_PUBLIC_API_URL in your deployment environment."
+    );
+  }
+
+  const res = await fetch(`${apiUrl}${path}`, {
     ...options,
     headers,
     cache: "no-store",
