@@ -20,15 +20,25 @@ import {
   X,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { formatKm, formatPrice, resolveMediaUrl, statusBadgeMeta } from "@/lib/format";
+import {
+  formatKm,
+  formatPrice,
+  getFuelLabel,
+  getTransmissionLabel,
+  resolveMediaUrl,
+  statusBadgeMeta,
+} from "@/lib/format";
 import { Vehicle } from "@/types";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage, useTranslatedText } from "@/context/LanguageContext";
+import { TranslatedText } from "@/components/TranslatedText";
 import { VehicleCard } from "@/components/VehicleCard";
 
 export default function VehicleDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [similar, setSimilar] = useState<Vehicle[]>([]);
@@ -55,7 +65,7 @@ export default function VehicleDetailPage() {
       .then((res) => {
         setVehicle(res.vehicle);
         setSimilar(res.similar);
-        setEnqSubject(`Enquiry about ${res.vehicle.title}`);
+        setEnqSubject(t.vehicleDetail.enquirySubjectDefault(res.vehicle.title));
       })
       .catch(() => setVehicle(null))
       .finally(() => setLoading(false));
@@ -99,13 +109,13 @@ export default function VehicleDetailPage() {
       );
       setBookingMsg({
         type: "ok",
-        text: `Free booking ${created.bookingCode} submitted! Track status in your dashboard.`,
+        text: t.vehicleDetail.bookingSuccess(created.bookingCode),
       });
       setVehicle({ ...vehicle, existingBooking: created as unknown as Vehicle["existingBooking"] });
     } catch (err) {
       setBookingMsg({
         type: "err",
-        text: err instanceof Error ? err.message : "Failed to submit booking",
+        text: err instanceof Error ? err.message : t.vehicleDetail.bookingFailed,
       });
     } finally {
       setSubmittingBooking(false);
@@ -120,17 +130,17 @@ export default function VehicleDetailPage() {
         method: "POST",
         body: JSON.stringify({
           vehicleId: vehicle.id,
-          name: user?.name || "Prospective Buyer",
+          name: user?.name || t.common.prospectiveBuyer,
           email: user?.email || "guest@autovault.com",
           phone: enqPhone,
           subject: enqSubject,
           message: enqMessage,
         }),
       });
-      setEnqFeedback("Enquiry sent! Our team will respond shortly.");
+      setEnqFeedback(t.vehicleDetail.enquirySuccess);
       setEnqMessage("");
     } catch (err) {
-      setEnqFeedback(err instanceof Error ? err.message : "Could not submit enquiry");
+      setEnqFeedback(err instanceof Error ? err.message : t.vehicleDetail.enquiryFailed);
     }
   };
 
@@ -145,9 +155,9 @@ export default function VehicleDetailPage() {
   if (!vehicle) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Vehicle not found</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t.vehicleDetail.notFound}</h1>
         <Link href="/cars" className="mt-4 inline-block text-sm font-semibold text-blue-600">
-          Back to inventory
+          {t.vehicleDetail.backToInventory}
         </Link>
       </div>
     );
@@ -156,8 +166,99 @@ export default function VehicleDetailPage() {
   const images = vehicle.images?.length
     ? vehicle.images
     : [{ id: "default", url: "", isPrimary: true, sortOrder: 0 }];
-  const badge = statusBadgeMeta(vehicle.status);
+  const badge = statusBadgeMeta(vehicle.status, t);
   const canBook = vehicle.status === "AVAILABLE" && !vehicle.existingBooking;
+
+  return (
+    <VehicleDetailInner
+      vehicle={vehicle}
+      similar={similar}
+      images={images}
+      activeImage={activeImage}
+      setActiveImage={setActiveImage}
+      badge={badge}
+      canBook={canBook}
+      user={user}
+      handleToggleWishlist={handleToggleWishlist}
+      setBookingOpen={setBookingOpen}
+      setEnquiryOpen={setEnquiryOpen}
+      bookingOpen={bookingOpen}
+      customerNotes={customerNotes}
+      setCustomerNotes={setCustomerNotes}
+      bookingMsg={bookingMsg}
+      submittingBooking={submittingBooking}
+      handleBookingSubmit={handleBookingSubmit}
+      enquiryOpen={enquiryOpen}
+      enqPhone={enqPhone}
+      setEnqPhone={setEnqPhone}
+      enqSubject={enqSubject}
+      setEnqSubject={setEnqSubject}
+      enqMessage={enqMessage}
+      setEnqMessage={setEnqMessage}
+      enqFeedback={enqFeedback}
+      handleEnquirySubmit={handleEnquirySubmit}
+    />
+  );
+}
+
+function VehicleDetailInner({
+  vehicle,
+  similar,
+  images,
+  activeImage,
+  setActiveImage,
+  badge,
+  canBook,
+  user,
+  handleToggleWishlist,
+  setBookingOpen,
+  setEnquiryOpen,
+  bookingOpen,
+  customerNotes,
+  setCustomerNotes,
+  bookingMsg,
+  submittingBooking,
+  handleBookingSubmit,
+  enquiryOpen,
+  enqPhone,
+  setEnqPhone,
+  enqSubject,
+  setEnqSubject,
+  enqMessage,
+  setEnqMessage,
+  enqFeedback,
+  handleEnquirySubmit,
+}: {
+  vehicle: Vehicle;
+  similar: Vehicle[];
+  images: Vehicle["images"];
+  activeImage: number;
+  setActiveImage: (i: number) => void;
+  badge: { label: string; className: string };
+  canBook: boolean;
+  user: ReturnType<typeof useAuth>["user"];
+  handleToggleWishlist: () => void;
+  setBookingOpen: (v: boolean) => void;
+  setEnquiryOpen: (v: boolean) => void;
+  bookingOpen: boolean;
+  customerNotes: string;
+  setCustomerNotes: (v: string) => void;
+  bookingMsg: { type: "ok" | "err"; text: string } | null;
+  submittingBooking: boolean;
+  handleBookingSubmit: (e: React.FormEvent) => void;
+  enquiryOpen: boolean;
+  enqPhone: string;
+  setEnqPhone: (v: string) => void;
+  enqSubject: string;
+  setEnqSubject: (v: string) => void;
+  enqMessage: string;
+  setEnqMessage: (v: string) => void;
+  enqFeedback: string | null;
+  handleEnquirySubmit: (e: React.FormEvent) => void;
+}) {
+  const router = useRouter();
+  const { t } = useLanguage();
+  const translatedCity = useTranslatedText(vehicle.registrationCity);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -166,7 +267,7 @@ export default function VehicleDetailPage() {
         className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to {vehicle.type === "CAR" ? "Used Cars" : "Used Bikes"}
+        {vehicle.type === "CAR" ? t.vehicleDetail.backToCars : t.vehicleDetail.backToBikes}
       </Link>
 
       <div className="grid gap-8 lg:grid-cols-12">
@@ -207,14 +308,16 @@ export default function VehicleDetailPage() {
 
           {/* Overview & Highlights */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-            <h2 className="text-lg font-bold text-slate-900">Vehicle Overview</h2>
+            <h2 className="text-lg font-bold text-slate-900">{t.vehicleDetail.overview}</h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              {vehicle.description}
+              <TranslatedText text={vehicle.description} />
             </p>
 
             {vehicle.highlights?.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-sm font-semibold text-slate-900">Key Highlights</h3>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  {t.vehicleDetail.keyHighlights}
+                </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {vehicle.highlights.map((h) => (
                     <span
@@ -222,7 +325,7 @@ export default function VehicleDetailPage() {
                       className="inline-flex items-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      {h}
+                      <TranslatedText text={h} />
                     </span>
                   ))}
                 </div>
@@ -232,7 +335,7 @@ export default function VehicleDetailPage() {
             {/* Specifications Grid */}
             <div className="mt-8">
               <h3 className="text-sm font-semibold text-slate-900">
-                Technical Specifications
+                {t.vehicleDetail.technicalSpecs}
               </h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {Object.entries(vehicle.specifications || {}).map(([key, val]) => (
@@ -240,8 +343,12 @@ export default function VehicleDetailPage() {
                     key={key}
                     className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm"
                   >
-                    <span className="text-slate-500">{key}</span>
-                    <span className="font-semibold text-slate-900">{String(val)}</span>
+                    <span className="text-slate-500">
+                      <TranslatedText text={key} />
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      <TranslatedText text={String(val)} />
+                    </span>
                   </div>
                 ))}
               </div>
@@ -251,7 +358,7 @@ export default function VehicleDetailPage() {
             {vehicle.documents && vehicle.documents.length > 0 && (
               <div className="mt-8">
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Verified Documents
+                  {t.vehicleDetail.verifiedDocs}
                 </h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {vehicle.documents.map((doc) => (
@@ -262,13 +369,17 @@ export default function VehicleDetailPage() {
                       <div className="flex items-center gap-2.5">
                         <FileCheck2 className="h-4 w-4 text-emerald-600" />
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">{doc.title}</p>
-                          <p className="text-xs text-slate-500">{doc.docType}</p>
+                          <p className="text-sm font-semibold text-slate-900">
+                            <TranslatedText text={doc.title} />
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            <TranslatedText text={doc.docType} />
+                          </p>
                         </div>
                       </div>
                       {doc.isVerified && (
                         <span className="rounded-md bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                          Verified
+                          {t.vehicleDetail.verified}
                         </span>
                       )}
                     </div>
@@ -285,13 +396,15 @@ export default function VehicleDetailPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold tracking-wide text-blue-600">
-                  {vehicle.code} • {vehicle.brand}
+                  {vehicle.code} • <TranslatedText text={vehicle.brand} />
                 </p>
                 <h1 className="mt-1 text-2xl font-bold text-slate-900">
-                  {vehicle.title}
+                  <TranslatedText text={vehicle.title} />
                 </h1>
                 {vehicle.variant && (
-                  <p className="mt-0.5 text-sm text-slate-500">{vehicle.variant}</p>
+                  <p className="mt-0.5 text-sm text-slate-500">
+                    <TranslatedText text={vehicle.variant} />
+                  </p>
                 )}
               </div>
               <button
@@ -300,18 +413,18 @@ export default function VehicleDetailPage() {
                     ? "border-rose-200 bg-rose-50 text-rose-600"
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
-                title="Save to Wishlist"
+                title={t.vehicleDetail.saveToWishlist}
               >
                 <Heart className={`h-5 w-5 ${vehicle.isWishlisted ? "fill-current" : ""}`} />
               </button>
             </div>
 
             <div className="mt-5 rounded-xl bg-slate-900 p-5 text-white">
-              <p className="text-xs font-medium text-slate-300">Direct Showroom Price</p>
+              <p className="text-xs font-medium text-slate-300">{t.vehicleDetail.directPrice}</p>
               <p className="mt-1 text-3xl font-bold">{formatPrice(vehicle.price)}</p>
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
-                100% Free Booking Request • Zero Deposit Required
+                {t.vehicleDetail.freeBookingSub}
               </p>
             </div>
 
@@ -319,50 +432,60 @@ export default function VehicleDetailPage() {
               <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
                 <Calendar className="h-4 w-4 text-slate-400" />
                 <div>
-                  <p className="text-slate-500">Model Year</p>
+                  <p className="text-slate-500">{t.vehicleDetail.modelYear}</p>
                   <p className="font-semibold text-slate-900">{vehicle.year}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
                 <Gauge className="h-4 w-4 text-slate-400" />
                 <div>
-                  <p className="text-slate-500">Odometer</p>
-                  <p className="font-semibold text-slate-900">{formatKm(vehicle.mileageKm)}</p>
+                  <p className="text-slate-500">{t.vehicleDetail.odometer}</p>
+                  <p className="font-semibold text-slate-900">
+                    {formatKm(vehicle.mileageKm, t.common.km)}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
                 <Fuel className="h-4 w-4 text-slate-400" />
                 <div>
-                  <p className="text-slate-500">Fuel</p>
-                  <p className="font-semibold text-slate-900">{vehicle.fuelType}</p>
+                  <p className="text-slate-500">{t.vehicleDetail.fuel}</p>
+                  <p className="font-semibold text-slate-900">
+                    {getFuelLabel(vehicle.fuelType, t)}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
                 <Settings2 className="h-4 w-4 text-slate-400" />
                 <div>
-                  <p className="text-slate-500">Transmission</p>
-                  <p className="font-semibold text-slate-900">{vehicle.transmission}</p>
+                  <p className="text-slate-500">{t.vehicleDetail.transmission}</p>
+                  <p className="font-semibold text-slate-900">
+                    {getTransmissionLabel(vehicle.transmission, t)}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
                 <Users className="h-4 w-4 text-slate-400" />
                 <div>
-                  <p className="text-slate-500">Ownership</p>
-                  <p className="font-semibold text-slate-900">{vehicle.ownersCount} Owner</p>
+                  <p className="text-slate-500">{t.vehicleDetail.ownership}</p>
+                  <p className="font-semibold text-slate-900">
+                    {vehicle.ownersCount} {t.common.ownerSuffix}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
                 <Palette className="h-4 w-4 text-slate-400" />
                 <div>
-                  <p className="text-slate-500">Color</p>
-                  <p className="font-semibold text-slate-900">{vehicle.color}</p>
+                  <p className="text-slate-500">{t.vehicleDetail.color}</p>
+                  <p className="font-semibold text-slate-900">
+                    <TranslatedText text={vehicle.color} />
+                  </p>
                 </div>
               </div>
             </div>
 
             <div className="mt-4 flex items-center gap-2 text-sm text-slate-600">
               <MapPin className="h-3.5 w-3.5" />
-              Registered in {vehicle.registrationCity} ({vehicle.registrationNumber})
+              {t.vehicleDetail.registeredIn(translatedCity, vehicle.registrationNumber)}
             </div>
 
             <div className="mt-6 space-y-3">
@@ -372,7 +495,7 @@ export default function VehicleDetailPage() {
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  Booked ({vehicle.existingBooking.bookingCode}) — Track Status
+                  {t.vehicleDetail.bookedTrack(vehicle.existingBooking.bookingCode)}
                 </Link>
               ) : canBook ? (
                 <button
@@ -385,14 +508,14 @@ export default function VehicleDetailPage() {
                   }}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3.5 text-[15px] font-semibold text-white shadow-xs transition hover:bg-blue-700"
                 >
-                  Request Free Booking (Zero Deposit)
+                  {t.vehicleDetail.requestFreeBooking}
                 </button>
               ) : (
                 <button
                   disabled
                   className="w-full cursor-not-allowed rounded-xl bg-slate-200 px-5 py-3.5 text-sm font-semibold text-slate-500"
                 >
-                  Currently {badge.label} — Booking Unavailable
+                  {t.vehicleDetail.currentlyUnavailable(badge.label)}
                 </button>
               )}
 
@@ -401,7 +524,7 @@ export default function VehicleDetailPage() {
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 <MessageSquare className="h-4 w-4 text-blue-600" />
-                Ask a Question / Send Enquiry
+                {t.vehicleDetail.askQuestion}
               </button>
             </div>
           </div>
@@ -412,7 +535,7 @@ export default function VehicleDetailPage() {
       {similar.length > 0 && (
         <section className="mt-16">
           <h2 className="mb-6 text-xl font-bold text-slate-900">
-            Similar Available Vehicles
+            {t.vehicleDetail.similarAvailable}
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {similar.map((item) => (
@@ -429,16 +552,16 @@ export default function VehicleDetailPage() {
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <h3 className="text-xl font-bold text-slate-900">
-                  Free Vehicle Booking Request
+                  {t.vehicleDetail.bookingModalTitle}
                 </h3>
                 <p className="mt-0.5 text-sm font-medium text-emerald-600">
-                  Zero deposit • No payment required
+                  {t.vehicleDetail.bookingModalSub}
                 </p>
               </div>
               <button
                 onClick={() => setBookingOpen(false)}
                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-                aria-label="Close booking modal"
+                aria-label={t.vehicleDetail.closeBookingModal}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -447,13 +570,13 @@ export default function VehicleDetailPage() {
             <form onSubmit={handleBookingSubmit} className="mt-5 space-y-5">
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Notes for Showroom Team
+                  {t.vehicleDetail.notesLabel}
                 </label>
                 <textarea
                   rows={4}
                   value={customerNotes}
                   onChange={(e) => setCustomerNotes(e.target.value)}
-                  placeholder="Preferred visit time or questions..."
+                  placeholder={t.vehicleDetail.notesPlaceholder}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15"
                 />
               </div>
@@ -474,7 +597,7 @@ export default function VehicleDetailPage() {
                 disabled={submittingBooking || bookingMsg?.type === "ok"}
                 className="w-full rounded-xl bg-blue-600 py-3.5 text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
               >
-                {submittingBooking ? "Submitting..." : "Confirm Free Booking Request"}
+                {submittingBooking ? t.vehicleDetail.submitting : t.vehicleDetail.confirmBookingBtn}
               </button>
             </form>
           </div>
@@ -486,7 +609,7 @@ export default function VehicleDetailPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">Vehicle Enquiry</h3>
+              <h3 className="text-lg font-bold text-slate-900">{t.vehicleDetail.enquiryModalTitle}</h3>
               <button
                 onClick={() => setEnquiryOpen(false)}
                 className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
@@ -497,7 +620,7 @@ export default function VehicleDetailPage() {
             <form onSubmit={handleEnquirySubmit} className="mt-4 space-y-3.5">
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Phone Number *
+                  {t.vehicleDetail.phoneLabel}
                 </label>
                 <input
                   required
@@ -509,7 +632,7 @@ export default function VehicleDetailPage() {
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Subject *
+                  {t.vehicleDetail.subjectLabel}
                 </label>
                 <input
                   required
@@ -520,14 +643,14 @@ export default function VehicleDetailPage() {
               </div>
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">
-                  Message *
+                  {t.vehicleDetail.messageLabel}
                 </label>
                 <textarea
                   required
                   rows={3}
                   value={enqMessage}
                   onChange={(e) => setEnqMessage(e.target.value)}
-                  placeholder="Ask about service history, inspection slots, or features..."
+                  placeholder={t.vehicleDetail.messagePlaceholder}
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500"
                 />
               </div>
@@ -540,7 +663,7 @@ export default function VehicleDetailPage() {
                 type="submit"
                 className="w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800"
               >
-                Send Enquiry
+                {t.vehicleDetail.sendEnquiryBtn}
               </button>
             </form>
           </div>

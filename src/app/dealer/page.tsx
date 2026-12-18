@@ -17,9 +17,17 @@ import {
   Trophy,
 } from "lucide-react";
 import { Input } from "@/components/ui";
+import { TranslatedText } from "@/components/TranslatedText";
 import { useDealerAuth } from "@/context/DealerAuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { dealerFetch } from "@/lib/api";
-import { formatKm, formatPrice, resolveMediaUrl } from "@/lib/format";
+import {
+  formatKm,
+  formatPrice,
+  getAuctionStatusLabel,
+  getHandoverStatusLabel,
+  resolveMediaUrl,
+} from "@/lib/format";
 import {
   FieldErrors,
   hasErrors,
@@ -41,13 +49,22 @@ type DealerRegField =
   | "address"
   | "password";
 
-function formatCountdown(endsAt: string, nowMs: number) {
+function formatCountdown(
+  endsAt: string,
+  nowMs: number,
+  endedText: string,
+  hUnit: string,
+  mUnit: string,
+  sUnit: string
+) {
   const diff = new Date(endsAt).getTime() - nowMs;
-  if (diff <= 0) return "Ended";
+  if (diff <= 0) return endedText;
   const hrs = Math.floor(diff / 3600000);
   const mins = Math.floor((diff % 3600000) / 60000);
   const secs = Math.floor((diff % 60000) / 1000);
-  return hrs > 0 ? `${hrs}h ${mins}m ${secs}s` : `${mins}m ${secs}s`;
+  return hrs > 0
+    ? `${hrs}${hUnit} ${mins}${mUnit} ${secs}${sUnit}`
+    : `${mins}${mUnit} ${secs}${sUnit}`;
 }
 
 function auctionBadge(status: string) {
@@ -68,6 +85,7 @@ function auctionBadge(status: string) {
 export default function DealerPortalPage() {
   const { dealer, loading, loginDealer, registerDealer, logoutDealer } =
     useDealerAuth();
+  const { t } = useLanguage();
 
   // Auth form state
   const [authTab, setAuthTab] = useState<"login" | "register">("login");
@@ -134,8 +152,8 @@ export default function DealerPortalPage() {
     field: DealerLoginField,
     value: string
   ): string | undefined => {
-    if (field === "email") return validateEmail(value, "Dealer email");
-    return validatePassword(value, "Password", 6, 100);
+    if (field === "email") return validateEmail(value, t.dealer.dealerEmail, t.validation);
+    return validatePassword(value, t.dealer.password, 6, 100, t.validation);
   };
 
   const validateRegField = (
@@ -144,21 +162,21 @@ export default function DealerPortalPage() {
   ): string | undefined => {
     switch (field) {
       case "name":
-        return validateRequiredText(value, "Full name", 2, 80);
+        return validateRequiredText(value, t.dealer.fullName, 2, 80, t.validation);
       case "email":
-        return validateEmail(value, "Email address");
+        return validateEmail(value, t.dealer.email, t.validation);
       case "phone":
-        return validatePhone(value, "Phone number", true);
+        return validatePhone(value, t.dealer.phone, true, t.validation);
       case "city":
-        return validateRequiredText(value, "City", 2, 60);
+        return validateRequiredText(value, t.dealer.city, 2, 60, t.validation);
       case "dealershipName":
-        return validateRequiredText(value, "Dealership name", 2, 120);
+        return validateRequiredText(value, t.dealer.dealershipName, 2, 120, t.validation);
       case "licenseNumber":
-        return validateRequiredText(value, "License number", 3, 60);
+        return validateRequiredText(value, t.dealer.licenseNumber, 3, 60, t.validation);
       case "address":
-        return validateRequiredText(value, "Dealership address", 5, 200);
+        return validateRequiredText(value, t.dealer.dealershipAddress, 5, 200, t.validation);
       case "password":
-        return validatePassword(value, "Password", 6, 100);
+        return validatePassword(value, t.dealer.password, 6, 100, t.validation);
     }
   };
 
@@ -199,7 +217,7 @@ export default function DealerPortalPage() {
     try {
       await loginDealer(email.trim(), password);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Dealer login failed");
+      setAuthError(err instanceof Error ? err.message : t.dealer.loginFailed);
     } finally {
       setSubmitting(false);
     }
@@ -235,14 +253,12 @@ export default function DealerPortalPage() {
         licenseNumber: regForm.licenseNumber.trim(),
         address: regForm.address.trim(),
       });
-      setAuthSuccess(
-        "Dealer application submitted! Once an admin approves your dealership, you can sign in and participate in live auctions."
-      );
+      setAuthSuccess(t.dealer.applySuccess);
       setAuthTab("login");
       setEmail(regForm.email.trim());
       setRegErrors({});
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Registration failed");
+      setAuthError(err instanceof Error ? err.message : t.dealer.regFailed);
     } finally {
       setSubmitting(false);
     }
@@ -271,27 +287,27 @@ export default function DealerPortalPage() {
             <div>
               <div className="inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-blue-300">
                 <Gavel className="h-4 w-4" />
-                AutoVault Dealer Auction Desk
+                {t.dealer.deskBadge}
               </div>
               <h1 className="mt-5 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
-                Bid in Live Verified Car &amp; Bike Auctions
+                {t.dealer.heroTitle}
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-                Approved dealerships get real-time Socket.IO bidding access, full vehicle inspection reports, and transparent multi-round auction history.
+                {t.dealer.heroSubtitle}
               </p>
 
               <div className="mt-8 space-y-4 text-sm text-slate-200">
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-                  <span>Real-time live bidding rooms with instant outbid alerts</span>
+                  <span>{t.dealer.feat1}</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-                  <span>Verified RC, insurance &amp; 140-point inspection docs</span>
+                  <span>{t.dealer.feat2}</span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-                  <span>Track won auctions and vehicle handover status</span>
+                  <span>{t.dealer.feat3}</span>
                 </div>
               </div>
             </div>
@@ -299,10 +315,10 @@ export default function DealerPortalPage() {
             <div className="mt-8 rounded-xl border border-slate-800 bg-slate-800/60 p-4">
               <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
                 <ShieldCheck className="h-5 w-5 text-blue-400" />
-                Verified Dealership Network
+                {t.dealer.verifiedNetwork}
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-300">
-                New dealer applications are reviewed by our admin team before live auction access is enabled.
+                {t.dealer.verifiedNetworkDesc}
               </p>
             </div>
           </div>
@@ -323,7 +339,7 @@ export default function DealerPortalPage() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Dealer Sign In
+                {t.dealer.dealerSignInTab}
               </button>
               <button
                 type="button"
@@ -339,20 +355,16 @@ export default function DealerPortalPage() {
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                Apply as Dealer
+                {t.dealer.applyDealerTab}
               </button>
             </div>
 
             <div className="mt-6">
               <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {authTab === "login"
-                  ? "Sign in to your dealer account"
-                  : "Apply for a dealer account"}
+                {authTab === "login" ? t.dealer.signInTitle : t.dealer.applyTitle}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                {authTab === "login"
-                  ? "Enter your approved dealer credentials to enter live auctions."
-                  : "Fill in your dealership details below to submit your application."}
+                {authTab === "login" ? t.dealer.signInSub : t.dealer.applySub}
               </p>
             </div>
 
@@ -376,7 +388,7 @@ export default function DealerPortalPage() {
             {authTab === "login" ? (
               <form noValidate onSubmit={handleLogin} className="mt-6 space-y-5">
                 <Input
-                  label="Dealer Email"
+                  label={t.dealer.dealerEmail}
                   type="email"
                   autoComplete="email"
                   required
@@ -394,7 +406,7 @@ export default function DealerPortalPage() {
                   className="py-3 text-[15px]"
                 />
                 <Input
-                  label="Password"
+                  label={t.dealer.password}
                   type="password"
                   autoComplete="current-password"
                   required
@@ -416,7 +428,7 @@ export default function DealerPortalPage() {
                   disabled={submitting}
                   className="w-full rounded-xl bg-blue-600 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {submitting ? "Signing in..." : "Enter Dealer Auction Portal"}
+                  {submitting ? t.dealer.signingIn : t.dealer.enterPortalBtn}
                 </button>
               </form>
             ) : (
@@ -426,7 +438,7 @@ export default function DealerPortalPage() {
                 className="mt-6 grid gap-4 sm:grid-cols-2"
               >
                 <Input
-                  label="Full Name"
+                  label={t.dealer.fullName}
                   autoComplete="name"
                   required
                   value={regForm.name}
@@ -438,11 +450,11 @@ export default function DealerPortalPage() {
                       name: validateRegField("name", e.target.value),
                     }))
                   }
-                  placeholder="Amit Patel"
+                  placeholder={t.dealer.namePlaceholder}
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="Email"
+                  label={t.dealer.email}
                   type="email"
                   autoComplete="email"
                   required
@@ -459,7 +471,7 @@ export default function DealerPortalPage() {
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="Phone"
+                  label={t.dealer.phone}
                   type="tel"
                   autoComplete="tel"
                   required
@@ -476,7 +488,7 @@ export default function DealerPortalPage() {
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="City"
+                  label={t.dealer.city}
                   autoComplete="address-level2"
                   required
                   value={regForm.city}
@@ -488,11 +500,11 @@ export default function DealerPortalPage() {
                       city: validateRegField("city", e.target.value),
                     }))
                   }
-                  placeholder="Mumbai"
+                  placeholder={t.auth.cityPlaceholder}
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="Dealership Name"
+                  label={t.dealer.dealershipName}
                   required
                   value={regForm.dealershipName}
                   error={regErrors.dealershipName}
@@ -508,11 +520,11 @@ export default function DealerPortalPage() {
                       ),
                     }))
                   }
-                  placeholder="Patel Motors Pvt Ltd"
+                  placeholder={t.dealer.dealershipPlaceholder}
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="License Number"
+                  label={t.dealer.licenseNumber}
                   required
                   value={regForm.licenseNumber}
                   error={regErrors.licenseNumber}
@@ -532,7 +544,7 @@ export default function DealerPortalPage() {
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="Dealership Address"
+                  label={t.dealer.dealershipAddress}
                   containerClassName="sm:col-span-2"
                   required
                   value={regForm.address}
@@ -544,16 +556,16 @@ export default function DealerPortalPage() {
                       address: validateRegField("address", e.target.value),
                     }))
                   }
-                  placeholder="Plot 14, Link Road, Andheri West"
+                  placeholder={t.dealer.addressPlaceholder}
                   className="py-2.5 text-[15px]"
                 />
                 <Input
-                  label="Password"
+                  label={t.dealer.password}
                   type="password"
                   autoComplete="new-password"
                   containerClassName="sm:col-span-2"
                   required
-                  hint="Minimum 6 characters"
+                  hint={t.dealer.passwordHint}
                   value={regForm.password}
                   error={regErrors.password}
                   onChange={(e) => handleRegFieldChange("password", e.target.value)}
@@ -572,9 +584,7 @@ export default function DealerPortalPage() {
                     disabled={submitting}
                     className="w-full rounded-xl bg-slate-900 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
                   >
-                    {submitting
-                      ? "Submitting Application..."
-                      : "Submit Dealer Application"}
+                    {submitting ? t.dealer.submittingApp : t.dealer.submitAppBtn}
                   </button>
                 </div>
               </form>
@@ -602,7 +612,7 @@ export default function DealerPortalPage() {
               </h1>
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Approved Dealer
+                {t.dealer.approvedDealer}
               </span>
             </div>
             <p className="mt-0.5 text-sm text-slate-300">
@@ -615,7 +625,7 @@ export default function DealerPortalPage() {
           className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700"
         >
           <LogOut className="h-4 w-4" />
-          Dealer Sign Out
+          {t.dealer.dealerSignOut}
         </button>
       </div>
 
@@ -631,7 +641,7 @@ export default function DealerPortalPage() {
             }`}
           >
             <Gavel className="h-4 w-4" />
-            Auctions ({auctions.length})
+            {t.dealer.tabAuctions(auctions.length)}
           </button>
           <button
             onClick={() => setActiveTab("bids")}
@@ -642,7 +652,7 @@ export default function DealerPortalPage() {
             }`}
           >
             <Trophy className="h-4 w-4" />
-            My Bids &amp; Wins ({bids.length})
+            {t.dealer.tabBidsWins(bids.length)}
           </button>
           <button
             onClick={() => setActiveTab("notifications")}
@@ -653,7 +663,7 @@ export default function DealerPortalPage() {
             }`}
           >
             <Bell className="h-4 w-4" />
-            Notifications
+            {t.dealer.tabNotifications}
             {unreadCount > 0 && (
               <span className="rounded-full bg-rose-500 px-2 py-0.5 text-xs text-white">
                 {unreadCount}
@@ -668,10 +678,10 @@ export default function DealerPortalPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm"
           >
-            <option value="">Active &amp; Upcoming</option>
-            <option value="LIVE">Live Now</option>
-            <option value="SCHEDULED">Scheduled</option>
-            <option value="ENDED_PENDING_APPROVAL">Ended (Pending Approval)</option>
+            <option value="">{t.dealer.filterAllActive}</option>
+            <option value="LIVE">{t.dealer.filterLive}</option>
+            <option value="SCHEDULED">{t.dealer.filterScheduled}</option>
+            <option value="ENDED_PENDING_APPROVAL">{t.dealer.filterEndedPending}</option>
           </select>
         )}
       </div>
@@ -687,7 +697,7 @@ export default function DealerPortalPage() {
         ) : activeTab === "auctions" ? (
           auctions.length === 0 ? (
             <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500 shadow-xs">
-              No auctions match the selected filter right now.
+              {t.dealer.noAuctions}
             </div>
           ) : (
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -714,26 +724,26 @@ export default function DealerPortalPage() {
                         {a.status === "LIVE" && (
                           <Radio className="h-3.5 w-3.5 animate-pulse" />
                         )}
-                        {a.status.replaceAll("_", " ")}
+                        {getAuctionStatusLabel(a.status, t)}
                       </span>
                       <span className="absolute right-3 top-3 rounded-md bg-slate-900/85 px-2.5 py-1 text-xs font-medium text-white">
-                        Round {a.roundNumber}
+                        {t.common.round} {a.roundNumber}
                       </span>
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
                       <p className="text-[13px] font-medium text-slate-500">
                         {a.auctionCode} • {a.vehicle?.year} •{" "}
-                        {a.vehicle ? formatKm(a.vehicle.mileageKm) : ""}
+                        {a.vehicle ? formatKm(a.vehicle.mileageKm, t.common.km) : ""}
                       </p>
                       <h3 className="mt-1 line-clamp-1 text-base font-bold text-slate-900">
-                        {a.vehicle?.title}
+                        <TranslatedText text={a.vehicle?.title} />
                       </h3>
 
                       <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3">
                         <div>
                           <p className="text-xs font-medium text-slate-500">
-                            {a.currentHighestBid ? "Highest Bid" : "Starting Price"}
+                            {a.currentHighestBid ? t.dealer.highestBid : t.dealer.startingPrice}
                           </p>
                           <p className="text-base font-bold text-slate-900">
                             {formatPrice(currentPrice)}
@@ -741,25 +751,32 @@ export default function DealerPortalPage() {
                         </div>
                         <div>
                           <p className="text-xs font-medium text-slate-500">
-                            {a.status === "SCHEDULED" ? "Starts At" : "Time Left"}
+                            {a.status === "SCHEDULED" ? t.dealer.startsAt : t.dealer.timeLeft}
                           </p>
                           <p className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
                             <CalendarClock className="h-3.5 w-3.5" />
                             {a.status === "SCHEDULED"
-                              ? new Date(a.startsAt).toLocaleDateString()
-                              : formatCountdown(a.endsAt, nowMs)}
+                              ? new Date(a.startsAt).toLocaleDateString(t.common.locale)
+                              : formatCountdown(
+                                  a.endsAt,
+                                  nowMs,
+                                  t.dealer.ended,
+                                  t.common.hoursShort,
+                                  t.common.minsShort,
+                                  t.common.secsShort
+                                )}
                           </p>
                         </div>
                       </div>
 
                       <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
-                        <span>Increment: {formatPrice(a.bidIncrement)}</span>
-                        <span>{a._count?.bids ?? 0} bids</span>
+                        <span>{t.dealer.increment}: {formatPrice(a.bidIncrement)}</span>
+                        <span>{a._count?.bids ?? 0} {t.common.bidsCount}</span>
                       </div>
 
                       {isHighest && (
                         <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-700">
-                          You currently hold the highest bid!
+                          {t.dealer.holdingHighest}
                         </div>
                       )}
 
@@ -768,7 +785,7 @@ export default function DealerPortalPage() {
                         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-600"
                       >
                         <Gavel className="h-4 w-4" />
-                        {a.status === "LIVE" ? "Enter Live Bidding Room" : "View Auction"}
+                        {a.status === "LIVE" ? t.dealer.enterLiveRoom : t.dealer.viewAuction}
                       </Link>
                     </div>
                   </div>
@@ -782,7 +799,7 @@ export default function DealerPortalPage() {
               <div>
                 <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900">
                   <Award className="h-5 w-5 text-emerald-600" />
-                  Won Auctions ({wonAuctions.length})
+                  {t.dealer.wonAuctions(wonAuctions.length)}
                 </h2>
                 <div className="grid gap-4 md:grid-cols-2">
                   {wonAuctions.map((w) => (
@@ -797,14 +814,20 @@ export default function DealerPortalPage() {
                       />
                       <div className="flex-1">
                         <p className="text-sm font-semibold text-emerald-700">
-                          {w.auctionCode} • APPROVED
+                          {w.auctionCode} • {t.enums.auctionStatus.APPROVED}
                         </p>
-                        <h3 className="font-bold text-slate-900">{w.vehicle?.title}</h3>
+                        <h3 className="font-bold text-slate-900">
+                          <TranslatedText text={w.vehicle?.title} />
+                        </h3>
                         <p className="mt-1 text-sm font-semibold text-slate-800">
-                          Winning Bid: {formatPrice(w.currentHighestBid || 0)}
+                          {t.dealer.winningBid}: {formatPrice(w.currentHighestBid || 0)}
                         </p>
                         <p className="mt-0.5 text-sm text-slate-600">
-                          Handover: {w.vehicle?.handover?.status || "PENDING_HANDOVER"}
+                          {t.dealer.handover}:{" "}
+                          {getHandoverStatusLabel(
+                            w.vehicle?.handover?.status || "PENDING_HANDOVER",
+                            t
+                          )}
                         </p>
                       </div>
                     </div>
@@ -815,36 +838,39 @@ export default function DealerPortalPage() {
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
               <div className="border-b border-slate-100 px-5 py-4">
-                <h2 className="font-bold text-slate-900">My Bid History</h2>
+                <h2 className="font-bold text-slate-900">{t.dealer.bidHistoryTitle}</h2>
               </div>
               {bids.length === 0 ? (
                 <p className="p-8 text-center text-sm text-slate-500">
-                  You have not placed any bids yet.
+                  {t.dealer.noBidsPlaced}
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                       <tr>
-                        <th className="px-5 py-3">Vehicle</th>
-                        <th className="px-5 py-3">Auction</th>
-                        <th className="px-5 py-3">Your Bid</th>
-                        <th className="px-5 py-3">Status</th>
-                        <th className="px-5 py-3">Placed At</th>
+                        <th className="px-5 py-3">{t.dealer.colVehicle}</th>
+                        <th className="px-5 py-3">{t.dealer.colAuction}</th>
+                        <th className="px-5 py-3">{t.dealer.colYourBid}</th>
+                        <th className="px-5 py-3">{t.dealer.colStatus}</th>
+                        <th className="px-5 py-3">{t.dealer.colPlacedAt}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {bids.map((b) => (
                         <tr key={b.id} className="hover:bg-slate-50/60">
                           <td className="px-5 py-3 font-medium text-slate-900">
-                            {b.vehicle?.title || "Vehicle"}
+                            <TranslatedText
+                              text={b.vehicle?.title || t.common.vehicleFallback}
+                            />
                           </td>
                           <td className="px-5 py-3">
                             <Link
                               href={`/dealer/auctions/${b.auctionId}`}
                               className="font-semibold text-blue-600 hover:underline"
                             >
-                              {b.auction?.auctionCode} (R{b.roundNumber})
+                              {b.auction?.auctionCode} ({t.common.roundShort}
+                              {b.roundNumber})
                             </Link>
                           </td>
                           <td className="px-5 py-3 font-bold text-slate-900">
@@ -852,11 +878,15 @@ export default function DealerPortalPage() {
                           </td>
                           <td className="px-5 py-3">
                             <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                              {b.isWinning ? "Winning Bid" : b.auction?.status}
+                              {b.isWinning
+                                ? t.dealer.winningBidBadge
+                                : b.auction?.status
+                                ? getAuctionStatusLabel(b.auction.status, t)
+                                : ""}
                             </span>
                           </td>
                           <td className="px-5 py-3 text-sm text-slate-500">
-                            {new Date(b.createdAt).toLocaleString()}
+                            {new Date(b.createdAt).toLocaleString(t.common.locale)}
                           </td>
                         </tr>
                       ))}
@@ -869,19 +899,19 @@ export default function DealerPortalPage() {
         ) : (
           <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="font-bold text-slate-900">Dealer Notifications</h2>
+              <h2 className="font-bold text-slate-900">{t.dealer.notificationsTitle}</h2>
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
                   className="text-sm font-semibold text-blue-600 hover:underline"
                 >
-                  Mark all as read
+                  {t.dealer.markAllRead}
                 </button>
               )}
             </div>
             {notifications.length === 0 ? (
               <p className="p-8 text-center text-sm text-slate-500">
-                No notifications yet.
+                {t.dealer.noNotifications}
               </p>
             ) : (
               <div className="divide-y divide-slate-100">
@@ -891,12 +921,16 @@ export default function DealerPortalPage() {
                     className={`px-5 py-4 ${n.isRead ? "bg-white" : "bg-blue-50/40"}`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900">{n.title}</p>
+                      <p className="text-sm font-semibold text-slate-900">
+                        <TranslatedText text={n.title} />
+                      </p>
                       <span className="text-xs text-slate-400">
-                        {new Date(n.createdAt).toLocaleString()}
+                        {new Date(n.createdAt).toLocaleString(t.common.locale)}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-600">{n.message}</p>
+                    <p className="mt-1 text-sm text-slate-600">
+                      <TranslatedText text={n.message} />
+                    </p>
                   </div>
                 ))}
               </div>

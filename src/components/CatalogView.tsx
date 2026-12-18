@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Vehicle, VehicleType } from "@/types";
+import { useLanguage } from "@/context/LanguageContext";
+import { TranslatedText } from "./TranslatedText";
 import { VehicleCard } from "./VehicleCard";
 
 interface CatalogResponse {
@@ -29,6 +31,7 @@ interface CatalogResponse {
 }
 
 export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") || "");
   const [brand, setBrand] = useState(searchParams.get("brand") || "");
@@ -96,20 +99,20 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
           <Filter className="h-4 w-4 text-blue-600" />
-          Filter {defaultType === "CAR" ? "Cars" : "Bikes"}
+          {defaultType === "CAR" ? t.catalog.filterCars : t.catalog.filterBikes}
         </h3>
         <button
           onClick={resetFilters}
           className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:underline"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          Reset
+          {t.catalog.reset}
         </button>
       </div>
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Brand
+          {t.catalog.brand}
         </label>
         <select
           value={brand}
@@ -119,10 +122,10 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           }}
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
         >
-          <option value="">All Brands</option>
+          <option value="">{t.catalog.allBrands}</option>
           {(data?.facets.brands ?? []).map((b) => (
             <option key={b} value={b}>
-              {b}
+              <TranslatedText text={b} />
             </option>
           ))}
         </select>
@@ -130,7 +133,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Fuel Type
+          {t.catalog.fuelType}
         </label>
         <select
           value={fuelType}
@@ -140,18 +143,18 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           }}
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
         >
-          <option value="">Any Fuel</option>
-          <option value="PETROL">Petrol</option>
-          <option value="DIESEL">Diesel</option>
-          <option value="ELECTRIC">Electric</option>
-          <option value="CNG">CNG</option>
-          <option value="HYBRID">Hybrid</option>
+          <option value="">{t.catalog.anyFuel}</option>
+          <option value="PETROL">{t.enums.fuelType.PETROL}</option>
+          <option value="DIESEL">{t.enums.fuelType.DIESEL}</option>
+          <option value="ELECTRIC">{t.enums.fuelType.ELECTRIC}</option>
+          <option value="CNG">{t.enums.fuelType.CNG}</option>
+          <option value="HYBRID">{t.enums.fuelType.HYBRID}</option>
         </select>
       </div>
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Transmission
+          {t.catalog.transmission}
         </label>
         <select
           value={transmission}
@@ -161,17 +164,17 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           }}
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
         >
-          <option value="">Any Transmission</option>
-          <option value="MANUAL">Manual</option>
-          <option value="AUTOMATIC">Automatic</option>
-          <option value="CVT">CVT</option>
-          <option value="DCT">DCT</option>
+          <option value="">{t.catalog.anyTransmission}</option>
+          <option value="MANUAL">{t.enums.transmission.MANUAL}</option>
+          <option value="AUTOMATIC">{t.enums.transmission.AUTOMATIC}</option>
+          <option value="CVT">{t.enums.transmission.CVT}</option>
+          <option value="DCT">{t.enums.transmission.DCT}</option>
         </select>
       </div>
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Max Budget (INR)
+          {t.catalog.maxBudget}
         </label>
         <select
           value={maxPrice}
@@ -181,19 +184,19 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           }}
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
         >
-          <option value="">No Budget Cap</option>
+          <option value="">{t.catalog.noBudgetCap}</option>
           {defaultType === "CAR" ? (
             <>
-              <option value="700000">Under ₹7 Lakh</option>
-              <option value="1200000">Under ₹12 Lakh</option>
-              <option value="1600000">Under ₹16 Lakh</option>
-              <option value="2500000">Under ₹25 Lakh</option>
+              <option value="700000">{t.catalog.under7L}</option>
+              <option value="1200000">{t.catalog.under12L}</option>
+              <option value="1600000">{t.catalog.under16L}</option>
+              <option value="2500000">{t.catalog.under25L}</option>
             </>
           ) : (
             <>
-              <option value="150000">Under ₹1.5 Lakh</option>
-              <option value="220000">Under ₹2.2 Lakh</option>
-              <option value="350000">Under ₹3.5 Lakh</option>
+              <option value="150000">{t.catalog.under1_5L}</option>
+              <option value="220000">{t.catalog.under2_2L}</option>
+              <option value="350000">{t.catalog.under3_5L}</option>
             </>
           )}
         </select>
@@ -201,7 +204,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Minimum Year
+          {t.catalog.minimumYear}
         </label>
         <select
           value={minYear}
@@ -211,17 +214,17 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           }}
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
         >
-          <option value="">Any Year</option>
-          <option value="2023">2023 &amp; Newer</option>
-          <option value="2022">2022 &amp; Newer</option>
-          <option value="2020">2020 &amp; Newer</option>
-          <option value="2018">2018 &amp; Newer</option>
+          <option value="">{t.catalog.anyYear}</option>
+          <option value="2023">{t.catalog.newer2023}</option>
+          <option value="2022">{t.catalog.newer2022}</option>
+          <option value="2020">{t.catalog.newer2020}</option>
+          <option value="2018">{t.catalog.newer2018}</option>
         </select>
       </div>
 
       <div>
         <label className="mb-1.5 block text-sm font-medium text-slate-700">
-          Availability
+          {t.catalog.availability}
         </label>
         <select
           value={status}
@@ -231,10 +234,10 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           }}
           className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-blue-500"
         >
-          <option value="">All Statuses</option>
-          <option value="AVAILABLE">Available for Free Booking</option>
-          <option value="BOOKED">Booked</option>
-          <option value="IN_AUCTION">In Dealer Auction</option>
+          <option value="">{t.catalog.allStatuses}</option>
+          <option value="AVAILABLE">{t.catalog.availableForBooking}</option>
+          <option value="BOOKED">{t.catalog.booked}</option>
+          <option value="IN_AUCTION">{t.catalog.inDealerAuction}</option>
         </select>
       </div>
     </div>
@@ -251,13 +254,13 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
             ) : (
               <Bike className="h-3.5 w-3.5" />
             )}
-            140-Point Certified Inventory
+            {t.catalog.badgeText}
           </div>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            {defaultType === "CAR" ? "Certified Used Cars" : "Certified Used Bikes"}
+            {defaultType === "CAR" ? t.catalog.titleCars : t.catalog.titleBikes}
           </h1>
           <p className="mt-1 text-sm text-slate-300">
-            Reserve any available vehicle completely free — zero booking deposit required.
+            {t.catalog.subtitle}
           </p>
         </div>
 
@@ -272,14 +275,14 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
                 setQ(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search brand, model, city..."
+              placeholder={t.catalog.searchPlaceholder}
               className="w-full rounded-xl border border-slate-700 bg-slate-800 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 outline-none focus:border-blue-500"
             />
           </div>
           <button
             onClick={() => setMobileFilters(true)}
             className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white lg:hidden"
-            aria-label="Open filters"
+            aria-label={t.catalog.openFilters}
           >
             <SlidersHorizontal className="h-4 w-4" />
           </button>
@@ -297,7 +300,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-xs lg:hidden">
             <div className="h-full w-80 overflow-y-auto bg-white p-5 shadow-2xl">
               <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-                <span className="font-semibold text-slate-900">Filters</span>
+                <span className="font-semibold text-slate-900">{t.catalog.filters}</span>
                 <button
                   onClick={() => setMobileFilters(false)}
                   className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
@@ -314,11 +317,7 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
         <div className="lg:col-span-3">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-slate-600">
-              Showing{" "}
-              <span className="font-semibold text-slate-900">
-                {data?.pagination.total ?? 0}
-              </span>{" "}
-              verified {defaultType === "CAR" ? "cars" : "bikes"}
+              {t.catalog.showingCount(data?.pagination.total ?? 0, defaultType)}
             </p>
             <select
               value={sort}
@@ -328,11 +327,11 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
               }}
               className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-blue-500"
             >
-              <option value="newest">Sort: Recently Added</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="year_desc">Year: Newest First</option>
-              <option value="km_asc">Lowest Kilometers</option>
+              <option value="newest">{t.catalog.sortNewest}</option>
+              <option value="price_asc">{t.catalog.sortPriceAsc}</option>
+              <option value="price_desc">{t.catalog.sortPriceDesc}</option>
+              <option value="year_desc">{t.catalog.sortYearDesc}</option>
+              <option value="km_asc">{t.catalog.sortKmAsc}</option>
             </select>
           </div>
 
@@ -360,17 +359,17 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
                     onClick={() => setPage((p) => p - 1)}
                     className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40"
                   >
-                    Previous
+                    {t.catalog.previous}
                   </button>
                   <span className="px-3 text-sm text-slate-600">
-                    Page {data.pagination.page} of {data.pagination.totalPages}
+                    {t.catalog.pageOf(data.pagination.page, data.pagination.totalPages)}
                   </span>
                   <button
                     disabled={page >= data.pagination.totalPages}
                     onClick={() => setPage((p) => p + 1)}
                     className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40"
                   >
-                    Next
+                    {t.catalog.next}
                   </button>
                 </div>
               )}
@@ -378,16 +377,16 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           ) : (
             <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
               <p className="text-base font-semibold text-slate-800">
-                No vehicles match your selected filters
+                {t.catalog.emptyTitle}
               </p>
               <p className="mt-1 text-sm text-slate-500">
-                Try clearing some filters or searching another model.
+                {t.catalog.emptySubtitle}
               </p>
               <button
                 onClick={resetFilters}
                 className="mt-4 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
               >
-                Clear All Filters
+                {t.catalog.clearAllFilters}
               </button>
             </div>
           )}

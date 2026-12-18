@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { Car, CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className="border-t border-slate-800 bg-slate-950 text-slate-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4 lg:px-8">
@@ -10,37 +15,38 @@ export function Footer() {
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
               <Car className="h-5 w-5" />
             </div>
-            <span className="text-lg font-bold tracking-tight text-white">AutoVault</span>
+            <span className="text-lg font-bold tracking-tight text-white">
+              {t.common.brandFull}
+            </span>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
-            Certified pre-owned cars and bikes with verified documentation,
-            140-point inspection, and 100% free booking requests with zero deposits.
+            {t.footer.description}
           </p>
         </div>
 
         <div>
           <h3 className="text-sm font-semibold text-white">
-            Explore Inventory
+            {t.footer.exploreInventory}
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
               <Link href="/cars" className="transition hover:text-white">
-                Certified Used Cars
+                {t.footer.certifiedCars}
               </Link>
             </li>
             <li>
               <Link href="/bikes" className="transition hover:text-white">
-                Certified Used Bikes
+                {t.footer.certifiedBikes}
               </Link>
             </li>
             <li>
               <Link href="/wishlist" className="transition hover:text-white">
-                Saved Wishlist
+                {t.footer.savedWishlist}
               </Link>
             </li>
             <li>
               <Link href="/dashboard" className="transition hover:text-white">
-                Track My Bookings
+                {t.footer.trackBookings}
               </Link>
             </li>
           </ul>
@@ -48,36 +54,36 @@ export function Footer() {
 
         <div>
           <h3 className="text-sm font-semibold text-white">
-            Buyer Assurance
+            {t.footer.buyerAssurance}
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Zero Booking Deposit
+              {t.footer.zeroDeposit}
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Verified RC &amp; Insurance
+              {t.footer.verifiedDocs}
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              140-Point Inspection
+              {t.footer.inspection140}
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              Transparent Handover
+              {t.footer.transparentHandover}
             </li>
           </ul>
         </div>
 
         <div>
           <h3 className="text-sm font-semibold text-white">
-            Showroom Support
+            {t.footer.showroomSupport}
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
             <li className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
-              <span>Flagship Hub, Link Road, Andheri West, Mumbai</span>
+              <span>{t.footer.addressValue}</span>
             </li>
             <li className="flex items-center gap-2.5">
               <Phone className="h-4 w-4 shrink-0 text-blue-400" />
@@ -92,7 +98,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-slate-800/80 py-5 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} AutoVault Vehicle Marketplace. All rights reserved.
+        © {new Date().getFullYear()} {t.footer.rightsReserved}
       </div>
     </footer>
   );

@@ -19,6 +19,8 @@ import { apiFetch } from "@/lib/api";
 import { resolveMediaUrl } from "@/lib/format";
 import { Banner, SiteContent, Vehicle } from "@/types";
 import { VehicleCard } from "@/components/VehicleCard";
+import { TranslatedText } from "@/components/TranslatedText";
+import { useLanguage, useTranslatedText } from "@/context/LanguageContext";
 
 interface HomeData {
   banners: Banner[];
@@ -30,6 +32,7 @@ interface HomeData {
 
 export default function HomePage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [data, setData] = useState<HomeData | null>(null);
   const [bannerIdx, setBannerIdx] = useState(0);
   const [searchType, setSearchType] = useState<"CAR" | "BIKE">("CAR");
@@ -47,19 +50,24 @@ export default function HomePage() {
     : [
         {
           id: "fallback",
-          title: "Certified Pre-Owned Cars & Bikes",
-          subtitle:
-            "140-point inspected vehicles with verified documents and 100% free booking requests — zero deposits.",
-          badgeText: "Zero Booking Fee",
+          title: t.home.fallbackTitle,
+          subtitle: t.home.fallbackSubtitle,
+          badgeText: t.home.fallbackBadge,
           imageUrl:
             "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1600&q=80",
-          ctaLabel: "Explore Cars",
+          ctaLabel: t.home.fallbackCta,
           ctaLink: "/cars",
         },
       ];
 
   const activeBanner = banners[bannerIdx % banners.length];
   const trustContent = data?.contents?.find((c) => c.key === "hero_trust_strip");
+  const translatedBannerTitle = useTranslatedText(activeBanner.title);
+  const translatedBannerSubtitle = useTranslatedText(activeBanner.subtitle);
+  const translatedBannerBadge = useTranslatedText(activeBanner.badgeText);
+  const translatedBannerCta = useTranslatedText(
+    activeBanner.ctaLabel || t.home.browseVehicles
+  );
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,21 +96,21 @@ export default function HomePage() {
             {activeBanner.badgeText && (
               <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-medium text-blue-300">
                 <Sparkles className="h-3.5 w-3.5" />
-                {activeBanner.badgeText}
+                {translatedBannerBadge}
               </span>
             )}
             <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-              {activeBanner.title}
+              {translatedBannerTitle}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-slate-300 sm:text-lg">
-              {activeBanner.subtitle}
+              {translatedBannerSubtitle}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href={activeBanner.ctaLink || "/cars"}
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
-                {activeBanner.ctaLabel || "Browse Vehicles"}
+                {translatedBannerCta}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -110,7 +118,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/80 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 <Bike className="h-4 w-4 text-amber-300" />
-                Explore Bikes
+                {t.home.exploreBikes}
               </Link>
             </div>
           </div>
@@ -122,14 +130,14 @@ export default function HomePage() {
                   setBannerIdx((i) => (i - 1 + banners.length) % banners.length)
                 }
                 className="rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20"
-                aria-label="Previous banner"
+                aria-label={t.home.prevBanner}
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 onClick={() => setBannerIdx((i) => (i + 1) % banners.length)}
                 className="rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20"
-                aria-label="Next banner"
+                aria-label={t.home.nextBanner}
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -156,7 +164,7 @@ export default function HomePage() {
                   }`}
                 >
                   <Car className="h-4 w-4" />
-                  Cars
+                  {t.common.cars}
                 </button>
                 <button
                   type="button"
@@ -168,7 +176,7 @@ export default function HomePage() {
                   }`}
                 >
                   <Bike className="h-4 w-4" />
-                  Bikes
+                  {t.common.bikes}
                 </button>
               </div>
 
@@ -178,7 +186,11 @@ export default function HomePage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={`Search ${searchType === "CAR" ? "Creta, City, Swift" : "Classic 350, R15, Duke"} or city...`}
+                  placeholder={
+                    searchType === "CAR"
+                      ? t.home.searchPlaceholderCars
+                      : t.home.searchPlaceholderBikes
+                  }
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500 focus:bg-white"
                 />
               </div>
@@ -189,18 +201,18 @@ export default function HomePage() {
                   onChange={(e) => setMaxBudget(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white"
                 >
-                  <option value="">Any Budget</option>
+                  <option value="">{t.home.anyBudget}</option>
                   {searchType === "CAR" ? (
                     <>
-                      <option value="800000">Under ₹8L</option>
-                      <option value="1500000">Under ₹15L</option>
-                      <option value="2500000">Under ₹25L</option>
+                      <option value="800000">{t.home.under8L}</option>
+                      <option value="1500000">{t.home.under15L}</option>
+                      <option value="2500000">{t.home.under25L}</option>
                     </>
                   ) : (
                     <>
-                      <option value="180000">Under ₹1.8L</option>
-                      <option value="250000">Under ₹2.5L</option>
-                      <option value="350000">Under ₹3.5L</option>
+                      <option value="180000">{t.home.under1_8L}</option>
+                      <option value="250000">{t.home.under2_5L}</option>
+                      <option value="350000">{t.home.under3_5L}</option>
                     </>
                   )}
                 </select>
@@ -210,7 +222,7 @@ export default function HomePage() {
                 type="submit"
                 className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 md:col-span-2"
               >
-                Find Now
+                {t.home.findNow}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -227,10 +239,10 @@ export default function HomePage() {
             </div>
             <div>
               <h3 className="text-[15px] font-semibold text-slate-900">
-                100% Free Booking Request
+                {t.home.prop1Title}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                Reserve any available car or bike directly with zero deposits and no upfront payment.
+                {t.home.prop1Desc}
               </p>
             </div>
           </div>
@@ -240,10 +252,10 @@ export default function HomePage() {
             </div>
             <div>
               <h3 className="text-[15px] font-semibold text-slate-900">
-                140-Point Certified Inspection
+                {t.home.prop2Title}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                Engine, transmission, chassis, and odometer verified by certified technicians.
+                {t.home.prop2Desc}
               </p>
             </div>
           </div>
@@ -253,11 +265,14 @@ export default function HomePage() {
             </div>
             <div>
               <h3 className="text-[15px] font-semibold text-slate-900">
-                Verified RC &amp; Documents
+                {t.home.prop3Title}
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                {trustContent?.content ||
-                  "Complete ownership history, insurance, and clean documentation verified before listing."}
+                {trustContent?.content ? (
+                  <TranslatedText text={trustContent.content} />
+                ) : (
+                  t.home.prop3Desc
+                )}
               </p>
             </div>
           </div>
@@ -269,17 +284,17 @@ export default function HomePage() {
         <div className="mb-6 flex items-end justify-between">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-              Four-Wheelers
+              {t.home.fourWheelers}
             </span>
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              Featured Certified Cars
+              {t.home.featuredCars}
             </h2>
           </div>
           <Link
             href="/cars"
             className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
           >
-            View All Cars <ArrowRight className="h-4 w-4" />
+            {t.home.viewAllCars} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -294,17 +309,17 @@ export default function HomePage() {
         <div className="mb-6 flex items-end justify-between">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-amber-600">
-              Two-Wheelers
+              {t.home.twoWheelers}
             </span>
             <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              Featured Certified Bikes
+              {t.home.featuredBikes}
             </h2>
           </div>
           <Link
             href="/bikes"
             className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
           >
-            View All Bikes <ArrowRight className="h-4 w-4" />
+            {t.home.viewAllBikes} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,18 +334,17 @@ export default function HomePage() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-800 bg-slate-900 p-8 text-white sm:flex-row sm:items-center sm:p-10">
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold tracking-tight">
-              Looking for a specific car or motorcycle?
+              {t.home.ctaTitle}
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-300">
-              Send us an enquiry and our inspection specialists will notify you as
-              soon as a matching certified vehicle arrives in our showroom.
+              {t.home.ctaDesc}
             </p>
           </div>
           <Link
             href="/contact"
             className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
           >
-            Send Enquiry
+            {t.home.sendEnquiry}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

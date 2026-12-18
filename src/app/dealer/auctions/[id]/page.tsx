@@ -16,15 +16,25 @@ import {
   Users,
 } from "lucide-react";
 import { Input } from "@/components/ui";
+import { TranslatedText } from "@/components/TranslatedText";
 import { useDealerAuth } from "@/context/DealerAuthContext";
+import { useLanguage, useTranslatedText } from "@/context/LanguageContext";
 import { dealerFetch, getDealerToken } from "@/lib/api";
 import { getBackendUrl } from "@/lib/config";
-import { formatKm, formatPrice, resolveMediaUrl } from "@/lib/format";
+import {
+  formatKm,
+  formatPrice,
+  getAuctionStatusLabel,
+  getFuelLabel,
+  getTransmissionLabel,
+  resolveMediaUrl,
+} from "@/lib/format";
 import { Auction, Bid } from "@/types";
 
 export default function DealerLiveAuctionRoomPage() {
   const { id } = useParams<{ id: string }>();
   const { dealer, loading: authLoading } = useDealerAuth();
+  const { t } = useLanguage();
 
   const [auction, setAuction] = useState<Auction | null>(null);
   const [roundsHistory, setRoundsHistory] = useState<Auction[]>([]);
@@ -84,18 +94,31 @@ export default function DealerLiveAuctionRoomPage() {
           : new Date(auction.endsAt).getTime();
       const diff = target - Date.now();
       if (diff <= 0) {
-        setCountdown(auction.status === "LIVE" ? "Ending..." : "Ended");
+        setCountdown(
+          auction.status === "LIVE" ? t.auctionRoom.ending : t.auctionRoom.ended
+        );
         return;
       }
       const h = Math.floor(diff / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
-      setCountdown(h > 0 ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`);
+      setCountdown(
+        h > 0
+          ? `${h}${t.common.hoursShort} ${m}${t.common.minsShort} ${s}${t.common.secsShort}`
+          : `${m}${t.common.minsShort} ${s}${t.common.secsShort}`
+      );
     };
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [auction]);
+  }, [
+    auction,
+    t.auctionRoom.ending,
+    t.auctionRoom.ended,
+    t.common.hoursShort,
+    t.common.minsShort,
+    t.common.secsShort,
+  ]);
 
   // Socket.IO live bidding room
   useEffect(() => {
@@ -171,11 +194,11 @@ export default function DealerLiveAuctionRoomPage() {
   const validateBidAmount = (raw: string): string | undefined => {
     const trimmed = raw.trim();
     if (!trimmed) {
-      return "Bid amount is required";
+      return t.auctionRoom.bidRequired;
     }
     const amount = Number(trimmed);
     if (!Number.isFinite(amount) || amount <= 0) {
-      return "Please enter a valid bid amount";
+      return t.auctionRoom.bidInvalid;
     }
     if (auction) {
       const minBid =
@@ -184,7 +207,7 @@ export default function DealerLiveAuctionRoomPage() {
           ? auction.currentHighestBid + auction.bidIncrement
           : auction.startingPrice;
       if (amount < minBid) {
-        return `Bid must be at least ${formatPrice(minBid)}`;
+        return t.auctionRoom.bidMinError(formatPrice(minBid));
       }
     }
     return undefined;
@@ -213,7 +236,7 @@ export default function DealerLiveAuctionRoomPage() {
           socket.emit("place_bid", { auctionId: id, amount }, resolve);
         });
         if (!ack.ok) {
-          throw new Error(ack.message || "Failed to place bid");
+          throw new Error(ack.message || t.auctionRoom.bidFailed);
         }
       } else {
         await dealerFetch(`/dealer/auctions/${id}/bids`, {
@@ -222,9 +245,9 @@ export default function DealerLiveAuctionRoomPage() {
         });
         await loadAuction();
       }
-      setBidSuccess(`Bid of ${formatPrice(amount)} placed!`);
+      setBidSuccess(t.auctionRoom.bidPlacedSuccess(formatPrice(amount)));
     } catch (err) {
-      setBidError(err instanceof Error ? err.message : "Failed to place bid");
+      setBidError(err instanceof Error ? err.message : t.auctionRoom.bidFailed);
     } finally {
       setPlacingBid(false);
     }
@@ -243,16 +266,16 @@ export default function DealerLiveAuctionRoomPage() {
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <Gavel className="mx-auto h-12 w-12 text-blue-600" />
         <h1 className="mt-4 text-2xl font-bold text-slate-900">
-          Dealer Sign In Required
+          {t.auctionRoom.signInRequired}
         </h1>
         <p className="mt-2 text-sm text-slate-600">
-          Sign in with an approved dealer account to enter this live auction room and place bids.
+          {t.auctionRoom.signInRequiredSub}
         </p>
         <Link
           href="/dealer"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
         >
-          Go to Dealer Sign In
+          {t.auctionRoom.goToSignIn}
         </Link>
       </div>
     );
@@ -261,13 +284,13 @@ export default function DealerLiveAuctionRoomPage() {
   if (error || !auction) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-sm text-rose-600">{error || "Auction not found"}</p>
+        <p className="text-sm text-rose-600">{error || t.auctionRoom.notFound}</p>
         <Link
           href="/dealer"
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-600"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Dealer Portal
+          {t.auctionRoom.backToPortal}
         </Link>
       </div>
     );
@@ -280,6 +303,13 @@ export default function DealerLiveAuctionRoomPage() {
   const isHighestBidder = auction.highestBidderId === dealer.id;
   const primaryImage = resolveMediaUrl(auction.vehicle?.images?.[0]?.url);
 
+  const translatedLeadingName = useTranslatedText(
+    auction.highestBidder
+      ? auction.highestBidder.dealerProfile?.dealershipName ||
+          auction.highestBidder.name
+      : ""
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -288,7 +318,7 @@ export default function DealerLiveAuctionRoomPage() {
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Dealer Auctions
+          {t.auctionRoom.backToAuctions}
         </Link>
 
         <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
@@ -304,11 +334,11 @@ export default function DealerLiveAuctionRoomPage() {
                 socketConnected ? "bg-emerald-500" : "bg-amber-500"
               }`}
             />
-            {socketConnected ? "Live Connected" : "Reconnecting..."}
+            {socketConnected ? t.auctionRoom.liveConnected : t.auctionRoom.reconnecting}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-700">
             <Users className="h-3.5 w-3.5" />
-            {activeDealers} dealers watching
+            {t.auctionRoom.dealersWatching(activeDealers)}
           </span>
         </div>
       </div>
@@ -328,10 +358,10 @@ export default function DealerLiveAuctionRoomPage() {
                   {auction.status === "LIVE" && (
                     <Radio className="h-3.5 w-3.5 animate-pulse text-rose-400" />
                   )}
-                  {auction.status.replaceAll("_", " ")}
+                  {getAuctionStatusLabel(auction.status, t)}
                 </span>
                 <span className="rounded-md bg-white/95 px-3 py-1 text-xs font-bold text-slate-900">
-                  Round {auction.roundNumber}
+                  {t.common.round} {auction.roundNumber}
                 </span>
               </div>
             </div>
@@ -341,36 +371,37 @@ export default function DealerLiveAuctionRoomPage() {
                 {auction.auctionCode} • {auction.vehicle?.code}
               </p>
               <h1 className="mt-1 text-2xl font-bold text-slate-900">
-                {auction.vehicle?.title}
+                <TranslatedText text={auction.vehicle?.title} />
               </h1>
               <p className="mt-2 text-sm text-slate-600">
-                {auction.vehicle?.description}
+                <TranslatedText text={auction.vehicle?.description} />
               </p>
 
               {auction.vehicle && (
                 <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-4">
                   <div>
-                    <span className="text-slate-500">Year</span>
+                    <span className="text-slate-500">{t.auctionRoom.year}</span>
                     <p className="mt-0.5 font-bold text-slate-900">
                       {auction.vehicle.year}
                     </p>
                   </div>
                   <div>
-                    <span className="text-slate-500">Driven</span>
+                    <span className="text-slate-500">{t.auctionRoom.driven}</span>
                     <p className="mt-0.5 font-bold text-slate-900">
-                      {formatKm(auction.vehicle.mileageKm)}
+                      {formatKm(auction.vehicle.mileageKm, t.common.km)}
                     </p>
                   </div>
                   <div>
-                    <span className="text-slate-500">Fuel / Gear</span>
+                    <span className="text-slate-500">{t.auctionRoom.fuelGear}</span>
                     <p className="mt-0.5 font-bold text-slate-900">
-                      {auction.vehicle.fuelType} • {auction.vehicle.transmission}
+                      {getFuelLabel(auction.vehicle.fuelType, t)} •{" "}
+                      {getTransmissionLabel(auction.vehicle.transmission, t)}
                     </p>
                   </div>
                   <div>
-                    <span className="text-slate-500">Reg City</span>
+                    <span className="text-slate-500">{t.auctionRoom.regCity}</span>
                     <p className="mt-0.5 font-bold text-slate-900">
-                      {auction.vehicle.registrationCity}
+                      <TranslatedText text={auction.vehicle.registrationCity} />
                     </p>
                   </div>
                 </div>
@@ -379,7 +410,7 @@ export default function DealerLiveAuctionRoomPage() {
               {auction.vehicle?.documents && auction.vehicle.documents.length > 0 && (
                 <div className="mt-5">
                   <p className="mb-2 text-xs font-semibold text-slate-500">
-                    Vehicle Documents
+                    {t.auctionRoom.vehicleDocs}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {auction.vehicle.documents.map((doc) => (
@@ -392,7 +423,7 @@ export default function DealerLiveAuctionRoomPage() {
                             doc.isVerified ? "text-emerald-600" : "text-slate-400"
                           }`}
                         />
-                        {doc.title}
+                        <TranslatedText text={doc.title} />
                       </span>
                     ))}
                   </div>
@@ -405,11 +436,11 @@ export default function DealerLiveAuctionRoomPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
               <Gavel className="h-4 w-4 text-blue-600" />
-              Round {auction.roundNumber} Live Bids ({auction.bids?.length ?? 0})
+              {t.auctionRoom.liveBidsHeading(auction.roundNumber, auction.bids?.length ?? 0)}
             </h2>
             {!auction.bids || auction.bids.length === 0 ? (
               <p className="mt-4 text-sm text-slate-500">
-                No bids placed yet in this round. Be the first to bid!
+                {t.auctionRoom.noBidsYet}
               </p>
             ) : (
               <div className="mt-4 space-y-2.5">
@@ -426,17 +457,21 @@ export default function DealerLiveAuctionRoomPage() {
                     >
                       <div>
                         <p className="font-semibold text-slate-900">
-                          {b.dealer?.dealerProfile?.dealershipName ||
-                            b.dealer?.name ||
-                            "Dealer"}
+                          <TranslatedText
+                            text={
+                              b.dealer?.dealerProfile?.dealershipName ||
+                              b.dealer?.name ||
+                              t.common.dealerFallback
+                            }
+                          />
                           {mine && (
                             <span className="ml-2 rounded-md bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
-                              YOU
+                              {t.auctionRoom.youBadge}
                             </span>
                           )}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {new Date(b.createdAt).toLocaleTimeString()}
+                          {new Date(b.createdAt).toLocaleTimeString(t.common.locale)}
                         </p>
                       </div>
                       <div className="text-right">
@@ -445,7 +480,7 @@ export default function DealerLiveAuctionRoomPage() {
                         </p>
                         {idx === 0 && (
                           <span className="text-xs font-semibold text-emerald-700">
-                            Highest Bid
+                            {t.auctionRoom.highestBidLabel}
                           </span>
                         )}
                       </div>
@@ -461,7 +496,7 @@ export default function DealerLiveAuctionRoomPage() {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <History className="h-4 w-4 text-slate-600" />
-                Previous Rounds History
+                {t.auctionRoom.previousRounds}
               </h2>
               <div className="mt-4 space-y-3">
                 {roundsHistory.map((r) => (
@@ -471,16 +506,16 @@ export default function DealerLiveAuctionRoomPage() {
                   >
                     <div>
                       <p className="font-semibold text-slate-900">
-                        Round {r.roundNumber} • {r.status}
+                        {t.common.round} {r.roundNumber} • {getAuctionStatusLabel(r.status, t)}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {r.bids?.length ?? 0} bids • Start {formatPrice(r.startingPrice)}
+                        {r.bids?.length ?? 0} {t.common.bidsCount} • {formatPrice(r.startingPrice)}
                       </p>
                     </div>
                     <p className="font-bold text-slate-900">
                       {r.currentHighestBid
                         ? formatPrice(r.currentHighestBid)
-                        : "No bids"}
+                        : t.common.noBids}
                     </p>
                   </div>
                 ))}
@@ -494,7 +529,9 @@ export default function DealerLiveAuctionRoomPage() {
           <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold tracking-wide text-slate-500">
-                {auction.status === "SCHEDULED" ? "Starts In" : "Time Remaining"}
+                {auction.status === "SCHEDULED"
+                  ? t.auctionRoom.startsIn
+                  : t.auctionRoom.timeRemaining}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                 <Clock className="h-3.5 w-3.5" />
@@ -504,33 +541,32 @@ export default function DealerLiveAuctionRoomPage() {
 
             <div className="mt-5 rounded-xl bg-slate-900 p-5 text-white">
               <p className="text-xs font-medium tracking-wide text-slate-300">
-                {auction.currentHighestBid ? "Current Highest Bid" : "Starting Bid"}
+                {auction.currentHighestBid
+                  ? t.auctionRoom.currentHighestBid
+                  : t.auctionRoom.startingBid}
               </p>
               <p className="mt-1 text-3xl font-bold">
                 {formatPrice(auction.currentHighestBid ?? auction.startingPrice)}
               </p>
               <p className="mt-2 text-sm text-slate-300">
                 {auction.highestBidder
-                  ? `Leading: ${
-                      auction.highestBidder.dealerProfile?.dealershipName ||
-                      auction.highestBidder.name
-                    }`
-                  : "No bids placed yet"}
+                  ? t.auctionRoom.leading(translatedLeadingName)
+                  : t.auctionRoom.noBidsPlacedYet}
               </p>
             </div>
 
             {isHighestBidder && (
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
                 <Trophy className="h-4 w-4 shrink-0" />
-                You are currently the highest bidder!
+                {t.auctionRoom.currentlyHighestBanner}
               </div>
             )}
 
             {auction.status === "LIVE" ? (
               <form noValidate onSubmit={placeDealerBid} className="mt-5 space-y-4">
                 <div className="flex items-center justify-between text-sm text-slate-600">
-                  <span>Min next bid: {formatPrice(minRequired)}</span>
-                  <span>Step: +{formatPrice(auction.bidIncrement)}</span>
+                  <span>{t.auctionRoom.minNextBid}: {formatPrice(minRequired)}</span>
+                  <span>{t.auctionRoom.step}: +{formatPrice(auction.bidIncrement)}</span>
                 </div>
 
                 {/* Quick increments */}
@@ -555,7 +591,7 @@ export default function DealerLiveAuctionRoomPage() {
                 </div>
 
                 <Input
-                  label="Your Bid Amount (INR)"
+                  label={t.auctionRoom.yourBidAmount}
                   type="number"
                   required
                   value={bidAmount}
@@ -592,19 +628,21 @@ export default function DealerLiveAuctionRoomPage() {
                 >
                   <Gavel className="h-4 w-4" />
                   {placingBid
-                    ? "Placing Bid..."
+                    ? t.auctionRoom.placingBid
                     : isHighestBidder
-                    ? "You Lead This Auction"
-                    : "Place Live Bid"}
+                    ? t.auctionRoom.youLeadAuction
+                    : t.auctionRoom.placeLiveBid}
                 </button>
               </form>
             ) : (
               <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center text-sm text-slate-600">
                 {auction.status === "SCHEDULED"
-                  ? `Bidding opens at ${new Date(auction.startsAt).toLocaleString()}`
+                  ? t.auctionRoom.biddingOpensAt(
+                      new Date(auction.startsAt).toLocaleString(t.common.locale)
+                    )
                   : auction.status === "APPROVED"
-                  ? "This auction round has been approved by Admin."
-                  : `Bidding is closed (${auction.status.replaceAll("_", " ")}).`}
+                  ? t.auctionRoom.roundApproved
+                  : t.auctionRoom.biddingClosed(getAuctionStatusLabel(auction.status, t))}
               </div>
             )}
           </div>

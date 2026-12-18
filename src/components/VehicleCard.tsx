@@ -14,9 +14,18 @@ import {
   Settings2,
 } from "lucide-react";
 import { Vehicle } from "@/types";
-import { formatKm, formatPrice, resolveMediaUrl, statusBadgeMeta } from "@/lib/format";
+import {
+  formatKm,
+  formatPrice,
+  getFuelLabel,
+  getTransmissionLabel,
+  resolveMediaUrl,
+  statusBadgeMeta,
+} from "@/lib/format";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { TranslatedText } from "@/components/TranslatedText";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -25,13 +34,14 @@ interface VehicleCardProps {
 
 export function VehicleCard({ vehicle, onWishlistChange }: VehicleCardProps) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [wishlisted, setWishlisted] = useState(Boolean(vehicle.isWishlisted));
   const [toggling, setToggling] = useState(false);
 
   const primaryImage =
     vehicle.images?.find((img) => img.isPrimary)?.url || vehicle.images?.[0]?.url;
-  const badge = statusBadgeMeta(vehicle.status);
+  const badge = statusBadgeMeta(vehicle.status, t);
 
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -73,7 +83,7 @@ export function VehicleCard({ vehicle, onWishlistChange }: VehicleCardProps) {
           </span>
           <button
             onClick={handleToggleWishlist}
-            aria-label="Toggle wishlist"
+            aria-label={t.vehicleDetail.saveToWishlist}
             className={`flex h-9 w-9 items-center justify-center rounded-lg border shadow-xs backdrop-blur-md transition ${
               wishlisted
                 ? "border-rose-200 bg-rose-500 text-white"
@@ -90,7 +100,7 @@ export function VehicleCard({ vehicle, onWishlistChange }: VehicleCardProps) {
             ) : (
               <Bike className="h-3.5 w-3.5 text-amber-400" />
             )}
-            {vehicle.year} • {vehicle.brand}
+            {vehicle.year} • <TranslatedText text={vehicle.brand} />
           </span>
         </div>
       </Link>
@@ -99,27 +109,27 @@ export function VehicleCard({ vehicle, onWishlistChange }: VehicleCardProps) {
         <div className="flex items-start justify-between gap-2">
           <Link href={`/vehicles/${vehicle.id}`} className="flex-1">
             <h3 className="line-clamp-1 text-base font-bold text-slate-900 transition group-hover:text-blue-600">
-              {vehicle.title}
+              <TranslatedText text={vehicle.title} />
             </h3>
           </Link>
         </div>
 
         <p className="mt-1 line-clamp-1 text-sm text-slate-500">
-          {vehicle.variant || `${vehicle.model} • ${vehicle.color}`}
+          <TranslatedText text={vehicle.variant || `${vehicle.model} • ${vehicle.color}`} />
         </p>
 
         <div className="mt-4 grid grid-cols-3 gap-2 border-y border-slate-100 py-2.5 text-[13px] text-slate-600">
           <div className="flex items-center gap-1.5 truncate">
             <Gauge className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className="truncate">{formatKm(vehicle.mileageKm)}</span>
+            <span className="truncate">{formatKm(vehicle.mileageKm, t.common.km)}</span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
             <Fuel className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className="truncate">{vehicle.fuelType}</span>
+            <span className="truncate">{getFuelLabel(vehicle.fuelType, t)}</span>
           </div>
           <div className="flex items-center gap-1.5 truncate">
             <Settings2 className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className="truncate">{vehicle.transmission}</span>
+            <span className="truncate">{getTransmissionLabel(vehicle.transmission, t)}</span>
           </div>
         </div>
 
@@ -130,14 +140,14 @@ export function VehicleCard({ vehicle, onWishlistChange }: VehicleCardProps) {
             </p>
             <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
               <MapPin className="h-3.5 w-3.5" />
-              {vehicle.registrationCity}
+              <TranslatedText text={vehicle.registrationCity} />
             </p>
           </div>
           <Link
             href={`/vehicles/${vehicle.id}`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-600"
           >
-            Details
+            {t.common.details}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

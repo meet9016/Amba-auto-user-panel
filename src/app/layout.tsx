@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { DealerAuthProvider } from "@/context/DealerAuthContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -26,13 +27,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="flex min-h-screen flex-col font-sans text-[15px] text-slate-900 antialiased">
-        <AuthProvider>
-          <DealerAuthProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </DealerAuthProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <DealerAuthProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </DealerAuthProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

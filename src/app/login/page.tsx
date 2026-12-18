@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Car, Lock, Mail } from "lucide-react";
 import { Input } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   FieldErrors,
   hasErrors,
@@ -17,6 +18,7 @@ type LoginField = "email" | "password";
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,9 +28,9 @@ export default function LoginPage() {
 
   const validateField = (field: LoginField, value: string): string | undefined => {
     if (field === "email") {
-      return validateEmail(value, "Email address");
+      return validateEmail(value, t.auth.emailAddress, t.validation);
     }
-    return validatePassword(value, "Password", 6, 100);
+    return validatePassword(value, t.auth.password, 6, 100, t.validation);
   };
 
   const handleFieldChange = (field: LoginField, value: string) => {
@@ -66,7 +68,7 @@ export default function LoginPage() {
       await login(email.trim(), password);
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(err instanceof Error ? err.message : t.auth.loginFailed);
     } finally {
       setLoading(false);
     }
@@ -81,17 +83,17 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Customer Sign In
+              {t.auth.customerSignIn}
             </h1>
             <p className="mt-0.5 text-sm text-slate-500">
-              Track bookings, saved vehicles &amp; enquiries
+              {t.auth.customerSignInSub}
             </p>
           </div>
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
           <Input
-            label="Email Address"
+            label={t.auth.emailAddress}
             type="email"
             autoComplete="email"
             required
@@ -104,7 +106,7 @@ export default function LoginPage() {
           />
 
           <Input
-            label="Password"
+            label={t.auth.password}
             type="password"
             autoComplete="current-password"
             required
@@ -130,14 +132,14 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-xl bg-blue-600 py-3 text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? t.auth.signingIn : t.auth.signInBtn}
           </button>
         </form>
 
         <p className="mt-5 text-center text-sm text-slate-600">
-          New to AutoVault?{" "}
+          {t.auth.newToAutoVault}{" "}
           <Link href="/register" className="font-semibold text-blue-600 hover:underline">
-            Create free account
+            {t.auth.createFreeAccountLink}
           </Link>
         </p>
       </div>

@@ -15,13 +15,21 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { formatPrice, resolveMediaUrl } from "@/lib/format";
+import { useLanguage } from "@/context/LanguageContext";
+import { TranslatedText } from "@/components/TranslatedText";
+import {
+  formatPrice,
+  getBookingStatusLabel,
+  getEnquiryStatusLabel,
+  resolveMediaUrl,
+} from "@/lib/format";
 import { Booking, Enquiry, NotificationItem, Vehicle } from "@/types";
 
 type Tab = "bookings" | "wishlist" | "enquiries" | "notifications" | "profile";
 
 export default function CustomerDashboardPage() {
   const { user, loading: authLoading, refreshUser } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("bookings");
 
@@ -91,13 +99,13 @@ export default function CustomerDashboardPage() {
       }),
     });
     await refreshUser();
-    setProfileMsg("Profile updated successfully!");
+    setProfileMsg(t.dashboard.profileUpdated);
   };
 
   if (authLoading || !user) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-slate-500">
-        Loading your dashboard...
+        {t.dashboard.loadingDashboard}
       </div>
     );
   }
@@ -109,38 +117,38 @@ export default function CustomerDashboardPage() {
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            Welcome back, {user.name}
+            {t.dashboard.welcomeBack(user.name)}
           </h1>
           <p className="text-sm text-slate-500">
-            Track your free vehicle bookings, saved vehicles, and showroom replies.
+            {t.dashboard.subtitle}
           </p>
         </div>
         <Link
           href="/cars"
           className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
         >
-          Explore More Vehicles
+          {t.dashboard.exploreMore}
         </Link>
       </div>
 
       {/* Overview Stats */}
       <div className="mb-8 grid gap-4 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-sm font-medium text-slate-500">Total Bookings</p>
+          <p className="text-sm font-medium text-slate-500">{t.dashboard.totalBookings}</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">{bookings.length}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-sm font-medium text-slate-500">Confirmed Bookings</p>
+          <p className="text-sm font-medium text-slate-500">{t.dashboard.confirmedBookings}</p>
           <p className="mt-1 text-2xl font-bold text-emerald-600">
             {bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED").length}
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-sm font-medium text-slate-500">Saved Wishlist</p>
+          <p className="text-sm font-medium text-slate-500">{t.dashboard.savedWishlist}</p>
           <p className="mt-1 text-2xl font-bold text-rose-600">{wishlist.length}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-sm font-medium text-slate-500">Unread Alerts</p>
+          <p className="text-sm font-medium text-slate-500">{t.dashboard.unreadAlerts}</p>
           <p className="mt-1 text-2xl font-bold text-blue-600">{unreadCount}</p>
         </div>
       </div>
@@ -148,15 +156,15 @@ export default function CustomerDashboardPage() {
       {/* Tabs */}
       <div className="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {[
-          { id: "bookings", label: "My Bookings", icon: CalendarCheck2 },
-          { id: "wishlist", label: "Wishlist", icon: Heart },
-          { id: "enquiries", label: "Enquiries", icon: MessageSquare },
+          { id: "bookings", label: t.dashboard.tabBookings, icon: CalendarCheck2 },
+          { id: "wishlist", label: t.dashboard.tabWishlist, icon: Heart },
+          { id: "enquiries", label: t.dashboard.tabEnquiries, icon: MessageSquare },
           {
             id: "notifications",
-            label: `Notifications${unreadCount ? ` (${unreadCount})` : ""}`,
+            label: `${t.dashboard.tabNotifications}${unreadCount ? ` (${unreadCount})` : ""}`,
             icon: Bell,
           },
-          { id: "profile", label: "Profile", icon: UserIcon },
+          { id: "profile", label: t.dashboard.tabProfile, icon: UserIcon },
         ].map((item) => {
           const Icon = item.icon;
           const active = tab === item.id;
@@ -187,13 +195,13 @@ export default function CustomerDashboardPage() {
               {bookings.length === 0 ? (
                 <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs">
                   <p className="text-sm font-medium text-slate-700">
-                    You have not made any free booking requests yet.
+                    {t.dashboard.noBookings}
                   </p>
                   <Link
                     href="/cars"
                     className="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                   >
-                    Browse Available Vehicles
+                    {t.dashboard.browseAvailable}
                   </Link>
                 </div>
               ) : (
@@ -210,20 +218,20 @@ export default function CustomerDashboardPage() {
                       />
                       <div>
                         <span className="text-xs font-semibold text-blue-600">
-                          {b.bookingCode} • Zero Deposit
+                          {b.bookingCode} • {t.dashboard.zeroDepositTag}
                         </span>
                         <Link
                           href={`/vehicles/${b.vehicleId}`}
                           className="block text-base font-bold text-slate-900 hover:underline"
                         >
-                          {b.vehicle.title}
+                          <TranslatedText text={b.vehicle.title} />
                         </Link>
                         <p className="text-sm font-semibold text-slate-700">
                           {formatPrice(b.vehicle.price)}
                         </p>
                         {b.adminNotes && (
                           <p className="mt-1 text-sm text-slate-600">
-                            Admin note: {b.adminNotes}
+                            {t.dashboard.adminNote}: <TranslatedText text={b.adminNotes} />
                           </p>
                         )}
                       </div>
@@ -246,17 +254,19 @@ export default function CustomerDashboardPage() {
                         ) : (
                           <XCircle className="h-3.5 w-3.5" />
                         )}
-                        {b.status}
+                        {getBookingStatusLabel(b.status, t)}
                       </span>
                       <p className="text-xs text-slate-500">
-                        Requested {new Date(b.createdAt).toLocaleDateString()}
+                        {t.dashboard.requestedOn(
+                          new Date(b.createdAt).toLocaleDateString(t.common.locale)
+                        )}
                       </p>
                       {(b.status === "PENDING" || b.status === "CONFIRMED") && (
                         <button
                           onClick={() => handleCancelBooking(b.id)}
                           className="text-sm font-semibold text-rose-600 hover:underline"
                         >
-                          Cancel Request
+                          {t.dashboard.cancelRequest}
                         </button>
                       )}
                     </div>
@@ -270,7 +280,7 @@ export default function CustomerDashboardPage() {
           {tab === "wishlist" && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {wishlist.length === 0 ? (
-                <p className="text-sm text-slate-500">No vehicles in your wishlist.</p>
+                <p className="text-sm text-slate-500">{t.dashboard.noWishlist}</p>
               ) : (
                 wishlist.map((w) => (
                   <Link
@@ -285,7 +295,7 @@ export default function CustomerDashboardPage() {
                     />
                     <div>
                       <p className="line-clamp-1 text-sm font-semibold text-slate-900">
-                        {w.vehicle.title}
+                        <TranslatedText text={w.vehicle.title} />
                       </p>
                       <p className="text-sm font-bold text-blue-600">
                         {formatPrice(w.vehicle.price)}
@@ -301,7 +311,7 @@ export default function CustomerDashboardPage() {
           {tab === "enquiries" && (
             <div className="space-y-4">
               {enquiries.length === 0 ? (
-                <p className="text-sm text-slate-500">No enquiries submitted yet.</p>
+                <p className="text-sm text-slate-500">{t.dashboard.noEnquiries}</p>
               ) : (
                 enquiries.map((e) => (
                   <div
@@ -309,15 +319,20 @@ export default function CustomerDashboardPage() {
                     className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">{e.subject}</h3>
+                      <h3 className="text-sm font-bold text-slate-900">
+                        <TranslatedText text={e.subject} />
+                      </h3>
                       <span className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                        {e.status}
+                        {getEnquiryStatusLabel(e.status, t)}
                       </span>
                     </div>
-                    <p className="mt-2 text-sm text-slate-600">{e.message}</p>
+                    <p className="mt-2 text-sm text-slate-600">
+                      <TranslatedText text={e.message} />
+                    </p>
                     {e.adminReply && (
                       <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                        <strong>Showroom Reply:</strong> {e.adminReply}
+                        <strong>{t.dashboard.showroomReply}:</strong>{" "}
+                        <TranslatedText text={e.adminReply} />
                       </div>
                     )}
                   </div>
@@ -335,12 +350,12 @@ export default function CustomerDashboardPage() {
                     onClick={handleMarkAllRead}
                     className="text-sm font-semibold text-blue-600 hover:underline"
                   >
-                    Mark all as read
+                    {t.dashboard.markAllRead}
                   </button>
                 </div>
               )}
               {notifications.length === 0 ? (
-                <p className="text-sm text-slate-500">No notifications yet.</p>
+                <p className="text-sm text-slate-500">{t.dashboard.noNotifications}</p>
               ) : (
                 notifications.map((n) => (
                   <div
@@ -352,12 +367,16 @@ export default function CustomerDashboardPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-semibold text-slate-900">{n.title}</h4>
+                      <h4 className="text-sm font-semibold text-slate-900">
+                        <TranslatedText text={n.title} />
+                      </h4>
                       <span className="text-xs text-slate-500">
-                        {new Date(n.createdAt).toLocaleString()}
+                        {new Date(n.createdAt).toLocaleString(t.common.locale)}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-slate-600">{n.message}</p>
+                    <p className="mt-1 text-sm text-slate-600">
+                      <TranslatedText text={n.message} />
+                    </p>
                   </div>
                 ))
               )}
@@ -372,7 +391,7 @@ export default function CustomerDashboardPage() {
             >
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Full Name
+                  {t.dashboard.fullName}
                 </label>
                 <input
                   required
@@ -383,7 +402,7 @@ export default function CustomerDashboardPage() {
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                  Email (read-only)
+                  {t.dashboard.emailReadOnly}
                 </label>
                 <input
                   disabled
@@ -394,7 +413,7 @@ export default function CustomerDashboardPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Phone
+                    {t.dashboard.phone}
                   </label>
                   <input
                     value={profilePhone}
@@ -404,7 +423,7 @@ export default function CustomerDashboardPage() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    City
+                    {t.dashboard.city}
                   </label>
                   <input
                     value={profileCity}
@@ -422,7 +441,7 @@ export default function CustomerDashboardPage() {
                 type="submit"
                 className="rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
               >
-                Save Changes
+                {t.dashboard.saveChanges}
               </button>
             </form>
           )}

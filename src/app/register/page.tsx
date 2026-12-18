@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Input } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
 import {
   FieldErrors,
   hasErrors,
@@ -20,6 +21,7 @@ type RegisterField = "name" | "email" | "phone" | "city" | "password";
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [form, setForm] = useState({
     name: "",
@@ -35,15 +37,15 @@ export default function RegisterPage() {
   const validateField = (field: RegisterField, value: string): string | undefined => {
     switch (field) {
       case "name":
-        return validateRequiredText(value, "Full name", 2, 80);
+        return validateRequiredText(value, t.auth.fullName, 2, 80, t.validation);
       case "email":
-        return validateEmail(value, "Email address");
+        return validateEmail(value, t.auth.emailAddress, t.validation);
       case "phone":
-        return validatePhone(value, "Phone number", false);
+        return validatePhone(value, t.auth.phone, false, t.validation);
       case "city":
-        return validateOptionalText(value, "City", 2, 60);
+        return validateOptionalText(value, t.auth.city, 2, 60, t.validation);
       case "password":
-        return validatePassword(value, "Password", 6, 100);
+        return validatePassword(value, t.auth.password, 6, 100, t.validation);
     }
   };
 
@@ -89,7 +91,7 @@ export default function RegisterPage() {
       });
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed");
+      setError(err instanceof Error ? err.message : t.auth.registrationFailed);
     } finally {
       setLoading(false);
     }
@@ -104,28 +106,28 @@ export default function RegisterPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Create Customer Account
+              {t.auth.createAccountTitle}
             </h1>
             <p className="mt-0.5 text-sm text-slate-500">
-              Free bookings, wishlist &amp; status tracking
+              {t.auth.createAccountSub}
             </p>
           </div>
         </div>
 
         <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
           <Input
-            label="Full Name"
+            label={t.auth.fullName}
             autoComplete="name"
             required
             value={form.name}
             error={fieldErrors.name}
             onChange={(e) => handleFieldChange("name", e.target.value)}
             onBlur={(e) => handleFieldBlur("name", e.target.value)}
-            placeholder="Rahul Sharma"
+            placeholder={t.auth.namePlaceholder}
           />
 
           <Input
-            label="Email Address"
+            label={t.auth.emailAddress}
             type="email"
             autoComplete="email"
             required
@@ -138,7 +140,7 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
-              label="Phone"
+              label={t.auth.phone}
               type="tel"
               autoComplete="tel"
               value={form.phone}
@@ -148,22 +150,22 @@ export default function RegisterPage() {
               placeholder="+91 98XXXXXXXX"
             />
             <Input
-              label="City"
+              label={t.auth.city}
               autoComplete="address-level2"
               value={form.city}
               error={fieldErrors.city}
               onChange={(e) => handleFieldChange("city", e.target.value)}
               onBlur={(e) => handleFieldBlur("city", e.target.value)}
-              placeholder="Mumbai"
+              placeholder={t.auth.cityPlaceholder}
             />
           </div>
 
           <Input
-            label="Password"
+            label={t.auth.password}
             type="password"
             autoComplete="new-password"
             required
-            hint="Minimum 6 characters"
+            hint={t.auth.passwordHint}
             value={form.password}
             error={fieldErrors.password}
             onChange={(e) => handleFieldChange("password", e.target.value)}
@@ -185,14 +187,14 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full rounded-xl bg-blue-600 py-3 text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
           >
-            {loading ? "Creating account..." : "Create Free Account"}
+            {loading ? t.auth.creatingAccount : t.auth.createAccountBtn}
           </button>
         </form>
 
         <p className="mt-5 text-center text-sm text-slate-600">
-          Already registered?{" "}
+          {t.auth.alreadyRegistered}{" "}
           <Link href="/login" className="font-semibold text-blue-600 hover:underline">
-            Sign in
+            {t.auth.signInLink}
           </Link>
         </p>
       </div>
