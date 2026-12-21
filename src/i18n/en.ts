@@ -27,6 +27,11 @@ export const en: Translations = {
     dealerFallback: "Dealer",
     vehicleFallback: "Vehicle",
     prospectiveBuyer: "Prospective Buyer",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    copyLink: "Copy link",
+    linkCopied: "Copied!",
+    clearSearch: "Clear search",
   },
   enums: {
     vehicleStatus: {
@@ -157,6 +162,8 @@ export const en: Translations = {
     ctaDesc:
       "Send us an enquiry and our inspection specialists will notify you as soon as a matching certified vehicle arrives in our showroom.",
     sendEnquiry: "Send Enquiry",
+    availableReady: (count) => `${count} available`,
+    quickBrowse: "Quick browse:",
   },
   catalog: {
     loadingCars: "Loading cars...",
@@ -211,6 +218,8 @@ export const en: Translations = {
     emptyTitle: "No vehicles match your selected filters",
     emptySubtitle: "Try clearing some filters or searching another model.",
     clearAllFilters: "Clear All Filters",
+    switchToCars: "Cars",
+    switchToBikes: "Bikes",
   },
   vehicleDetail: {
     notFound: "Vehicle not found",
@@ -257,6 +266,9 @@ export const en: Translations = {
     enquiryFailed: "Could not submit enquiry",
     sendEnquiryBtn: "Send Enquiry",
     enquirySubjectDefault: (title) => `Enquiry about ${title}`,
+    prevPhoto: "Previous photo",
+    nextPhoto: "Next photo",
+    signInRequiredNote: "Quick sign-in required to submit and track your free booking.",
   },
   auth: {
     customerSignIn: "Customer Sign In",
@@ -313,6 +325,9 @@ export const en: Translations = {
     city: "City",
     profileUpdated: "Profile updated successfully!",
     saveChanges: "Save Changes",
+    confirmCancelPrompt: "Cancel booking?",
+    confirmYes: "Yes, Cancel",
+    confirmKeep: "Keep",
   },
   wishlistPage: {
     unauthTitle: "Your Saved Wishlist",

@@ -33,7 +33,6 @@ export function Navbar() {
     { href: "/cars", label: t.navbar.usedCars },
     { href: "/bikes", label: t.navbar.usedBikes },
     { href: "/dealer", label: t.navbar.dealerAuctions },
-    { href: "/wishlist", label: t.navbar.wishlist },
     { href: "/contact", label: t.navbar.contact },
   ];
 
@@ -158,15 +157,25 @@ export function Navbar() {
             )}
           </div>
 
+          <Link
+            href="/wishlist"
+            aria-label={t.navbar.wishlist}
+            title={t.navbar.wishlist}
+            className={`rounded-lg border p-2 transition ${
+              pathname.startsWith("/wishlist")
+                ? "border-rose-200 bg-rose-50 text-rose-600"
+                : "border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-rose-600"
+            }`}
+          >
+            <Heart
+              className={`h-5 w-5 ${
+                pathname.startsWith("/wishlist") ? "fill-current" : ""
+              }`}
+            />
+          </Link>
+
           {user ? (
             <>
-              <Link
-                href="/wishlist"
-                className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 hover:text-rose-600"
-                title={t.navbar.wishlist}
-              >
-                <Heart className="h-5 w-5" />
-              </Link>
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
@@ -201,8 +210,25 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile actions: compact language selector + hamburger */}
+        {/* Mobile actions: compact language selector + wishlist icon + hamburger */}
         <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            href="/wishlist"
+            aria-label={t.navbar.wishlist}
+            title={t.navbar.wishlist}
+            className={`rounded-lg border p-1.5 transition ${
+              pathname.startsWith("/wishlist")
+                ? "border-rose-200 bg-rose-50 text-rose-600"
+                : "border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-rose-600"
+            }`}
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                pathname.startsWith("/wishlist") ? "fill-current" : ""
+              }`}
+            />
+          </Link>
+
           <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
             {LANGUAGE_OPTIONS.map((opt) => {
               const selected = opt.code === language;

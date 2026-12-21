@@ -8,6 +8,8 @@ import {
   Building2,
   CalendarClock,
   CheckCircle2,
+  Eye,
+  EyeOff,
   Gavel,
   Lock,
   LogOut,
@@ -106,6 +108,8 @@ export default function DealerPortalPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSuccess, setAuthSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
 
   // Dashboard state
   const [activeTab, setActiveTab] = useState<"auctions" | "bids" | "notifications">(
@@ -407,10 +411,29 @@ export default function DealerPortalPage() {
                 />
                 <Input
                   label={t.dealer.password}
-                  type="password"
+                  type={showLoginPassword ? "text" : "password"}
                   autoComplete="current-password"
                   required
                   leftIcon={<Lock className="h-4 w-4" />}
+                  rightElement={
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((prev) => !prev)}
+                      aria-label={
+                        showLoginPassword ? t.common.hidePassword : t.common.showPassword
+                      }
+                      title={
+                        showLoginPassword ? t.common.hidePassword : t.common.showPassword
+                      }
+                      className="text-slate-400 transition hover:text-slate-600"
+                    >
+                      {showLoginPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  }
                   value={password}
                   error={loginErrors.password}
                   onChange={(e) => handleLoginFieldChange("password", e.target.value)}
@@ -561,11 +584,30 @@ export default function DealerPortalPage() {
                 />
                 <Input
                   label={t.dealer.password}
-                  type="password"
+                  type={showRegPassword ? "text" : "password"}
                   autoComplete="new-password"
                   containerClassName="sm:col-span-2"
                   required
                   hint={t.dealer.passwordHint}
+                  rightElement={
+                    <button
+                      type="button"
+                      onClick={() => setShowRegPassword((prev) => !prev)}
+                      aria-label={
+                        showRegPassword ? t.common.hidePassword : t.common.showPassword
+                      }
+                      title={
+                        showRegPassword ? t.common.hidePassword : t.common.showPassword
+                      }
+                      className="text-slate-400 transition hover:text-slate-600"
+                    >
+                      {showRegPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  }
                   value={regForm.password}
                   error={regErrors.password}
                   onChange={(e) => handleRegFieldChange("password", e.target.value)}

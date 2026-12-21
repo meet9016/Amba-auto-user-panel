@@ -38,6 +38,7 @@ export default function CustomerDashboardPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
 
   // Profile edit
   const [profileName, setProfileName] = useState("");
@@ -79,6 +80,7 @@ export default function CustomerDashboardPage() {
 
   const handleCancelBooking = async (bookingId: string) => {
     await apiFetch(`/customer/bookings/${bookingId}/cancel`, { method: "PATCH" });
+    setConfirmCancelId(null);
     loadDashboard();
   };
 
@@ -133,24 +135,40 @@ export default function CustomerDashboardPage() {
 
       {/* Overview Stats */}
       <div className="mb-8 grid gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <button
+          type="button"
+          onClick={() => setTab("bookings")}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+        >
           <p className="text-sm font-medium text-slate-500">{t.dashboard.totalBookings}</p>
           <p className="mt-1 text-2xl font-bold text-slate-900">{bookings.length}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("bookings")}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-xs transition hover:border-emerald-300 hover:shadow-sm"
+        >
           <p className="text-sm font-medium text-slate-500">{t.dashboard.confirmedBookings}</p>
           <p className="mt-1 text-2xl font-bold text-emerald-600">
             {bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED").length}
           </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("wishlist")}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-xs transition hover:border-rose-300 hover:shadow-sm"
+        >
           <p className="text-sm font-medium text-slate-500">{t.dashboard.savedWishlist}</p>
           <p className="mt-1 text-2xl font-bold text-rose-600">{wishlist.length}</p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("notifications")}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-xs transition hover:border-blue-300 hover:shadow-sm"
+        >
           <p className="text-sm font-medium text-slate-500">{t.dashboard.unreadAlerts}</p>
           <p className="mt-1 text-2xl font-bold text-blue-600">{unreadCount}</p>
-        </div>
+        </button>
       </div>
 
       {/* Tabs */}
@@ -262,12 +280,35 @@ export default function CustomerDashboardPage() {
                         )}
                       </p>
                       {(b.status === "PENDING" || b.status === "CONFIRMED") && (
-                        <button
-                          onClick={() => handleCancelBooking(b.id)}
-                          className="text-sm font-semibold text-rose-600 hover:underline"
-                        >
-                          {t.dashboard.cancelRequest}
-                        </button>
+                        confirmCancelId === b.id ? (
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-medium text-slate-500">
+                              {t.dashboard.confirmCancelPrompt}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleCancelBooking(b.id)}
+                              className="rounded-md bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
+                            >
+                              {t.dashboard.confirmYes}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmCancelId(null)}
+                              className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                            >
+                              {t.dashboard.confirmKeep}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmCancelId(b.id)}
+                            className="text-sm font-semibold text-rose-600 hover:underline"
+                          >
+                            {t.dashboard.cancelRequest}
+                          </button>
+                        )
                       )}
                     </div>
                   </div>

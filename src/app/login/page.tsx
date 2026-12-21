@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Car, Lock, Mail } from "lucide-react";
+import { Car, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Input } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -25,6 +25,7 @@ export default function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<LoginField>>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const validateField = (field: LoginField, value: string): string | undefined => {
     if (field === "email") {
@@ -107,10 +108,21 @@ export default function LoginPage() {
 
           <Input
             label={t.auth.password}
-            type="password"
+            type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
             leftIcon={<Lock className="h-4 w-4" />}
+            rightElement={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? t.common.hidePassword : t.common.showPassword}
+                title={showPassword ? t.common.hidePassword : t.common.showPassword}
+                className="text-slate-400 transition hover:text-slate-600"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            }
             value={password}
             error={fieldErrors.password}
             onChange={(e) => handleFieldChange("password", e.target.value)}

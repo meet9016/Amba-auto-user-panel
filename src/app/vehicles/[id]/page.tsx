@@ -6,7 +6,10 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
+  Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   FileCheck2,
   Fuel,
   Gauge,
@@ -15,6 +18,7 @@ import {
   MessageSquare,
   Palette,
   Settings2,
+  Share2,
   ShieldCheck,
   Users,
   X,
@@ -259,6 +263,17 @@ function VehicleDetailInner({
   const router = useRouter();
   const { t } = useLanguage();
   const translatedCity = useTranslatedText(vehicle.registrationCity);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -285,6 +300,35 @@ function VehicleDetailInner({
               >
                 {badge.label}
               </span>
+              {images.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImage(
+                        (activeImage - 1 + images.length) % images.length
+                      )
+                    }
+                    aria-label={t.vehicleDetail.prevPhoto}
+                    className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-900/75 text-white transition hover:bg-slate-900"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImage((activeImage + 1) % images.length)
+                    }
+                    aria-label={t.vehicleDetail.nextPhoto}
+                    className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-900/75 text-white transition hover:bg-slate-900"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  <span className="absolute bottom-3 right-3 rounded-md bg-slate-900/75 px-2.5 py-1 text-xs font-semibold text-white">
+                    {activeImage + 1} / {images.length}
+                  </span>
+                </>
+              )}
             </div>
             {images.length > 1 && (
               <div className="flex gap-3 overflow-x-auto p-4">
@@ -407,16 +451,35 @@ function VehicleDetailInner({
                   </p>
                 )}
               </div>
-              <button
-                onClick={handleToggleWishlist}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${vehicle.isWishlisted
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${copiedLink
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-600"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  title={copiedLink ? t.common.linkCopied : t.common.copyLink}
+                  aria-label={copiedLink ? t.common.linkCopied : t.common.copyLink}
+                >
+                  {copiedLink ? (
+                    <Check className="h-5 w-5" />
+                  ) : (
+                    <Share2 className="h-5 w-5" />
+                  )}
+                </button>
+                <button
+                  onClick={handleToggleWishlist}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${vehicle.isWishlisted
                     ? "border-rose-200 bg-rose-50 text-rose-600"
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                  }`}
-                title={t.vehicleDetail.saveToWishlist}
-              >
-                <Heart className={`h-5 w-5 ${vehicle.isWishlisted ? "fill-current" : ""}`} />
-              </button>
+                    }`}
+                  title={t.vehicleDetail.saveToWishlist}
+                  aria-label={t.vehicleDetail.saveToWishlist}
+                >
+                  <Heart className={`h-5 w-5 ${vehicle.isWishlisted ? "fill-current" : ""}`} />
+                </button>
+              </div>
             </div>
 
             <div className="mt-5 rounded-xl bg-slate-900 p-5 text-white">
@@ -498,18 +561,25 @@ function VehicleDetailInner({
                   {t.vehicleDetail.bookedTrack(vehicle.existingBooking.bookingCode)}
                 </Link>
               ) : canBook ? (
-                <button
-                  onClick={() => {
-                    if (!user) {
-                      router.push("/login");
-                      return;
-                    }
-                    setBookingOpen(true);
-                  }}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3.5 text-[15px] font-semibold text-white shadow-xs transition hover:bg-blue-700"
-                >
-                  {t.vehicleDetail.requestFreeBooking}
-                </button>
+                <div className="space-y-1.5">
+                  <button
+                    onClick={() => {
+                      if (!user) {
+                        router.push("/login");
+                        return;
+                      }
+                      setBookingOpen(true);
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3.5 text-[15px] font-semibold text-white shadow-xs transition hover:bg-blue-700"
+                  >
+                    {t.vehicleDetail.requestFreeBooking}
+                  </button>
+                  {!user && (
+                    <p className="text-center text-xs text-slate-500">
+                      {t.vehicleDetail.signInRequiredNote}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <button
                   disabled
@@ -584,8 +654,8 @@ function VehicleDetailInner({
               {bookingMsg && (
                 <div
                   className={`rounded-xl p-3.5 text-sm font-medium ${bookingMsg.type === "ok"
-                      ? "bg-emerald-50 text-emerald-700"
-                      : "bg-rose-50 text-rose-700"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-rose-50 text-rose-700"
                     }`}
                 >
                   {bookingMsg.text}

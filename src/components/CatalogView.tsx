@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Bike,
@@ -262,6 +263,30 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
           <p className="mt-1 text-sm text-slate-300">
             {t.catalog.subtitle}
           </p>
+          <div className="mt-4 inline-flex rounded-xl border border-slate-700 bg-slate-800/80 p-1">
+            <Link
+              href="/cars"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                defaultType === "CAR"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <Car className="h-3.5 w-3.5" />
+              {t.catalog.switchToCars}
+            </Link>
+            <Link
+              href="/bikes"
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                defaultType === "BIKE"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <Bike className="h-3.5 w-3.5" />
+              {t.catalog.switchToBikes}
+            </Link>
+          </div>
         </div>
 
         {/* Search Input */}
@@ -276,8 +301,22 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
                 setPage(1);
               }}
               placeholder={t.catalog.searchPlaceholder}
-              className="w-full rounded-xl border border-slate-700 bg-slate-800 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 outline-none focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-700 bg-slate-800 py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-slate-400 outline-none focus:border-blue-500"
             />
+            {q && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQ("");
+                  setPage(1);
+                }}
+                aria-label={t.common.clearSearch}
+                title={t.common.clearSearch}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-700 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
           <button
             onClick={() => setMobileFilters(true)}
@@ -335,6 +374,110 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
             </select>
           </div>
 
+          {(brand || fuelType || transmission || maxPrice || minYear || status || q.trim()) && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {q.trim() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQ("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  &ldquo;{q.trim()}&rdquo;
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              {brand && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrand("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <TranslatedText text={brand} />
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              {fuelType && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFuelType("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {(t.enums.fuelType as Record<string, string>)[fuelType] ?? fuelType}
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              {transmission && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTransmission("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {(t.enums.transmission as Record<string, string>)[transmission] ??
+                    transmission}
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              {maxPrice && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMaxPrice("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  ≤ ₹{Number(maxPrice).toLocaleString("en-IN")}
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              {minYear && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMinYear("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {minYear}+
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              {status && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatus("");
+                    setPage(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {(t.enums.vehicleStatus as Record<string, string>)[status] ?? status}
+                  <X className="h-3 w-3 text-slate-400" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-semibold text-blue-600 hover:underline"
+              >
+                {t.catalog.reset}
+              </button>
+            </div>
+          )}
+
           {loading ? (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -356,7 +499,10 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
                 <div className="mt-8 flex items-center justify-center gap-2">
                   <button
                     disabled={page <= 1}
-                    onClick={() => setPage((p) => p - 1)}
+                    onClick={() => {
+                      setPage((p) => p - 1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
                     className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40"
                   >
                     {t.catalog.previous}
@@ -366,7 +512,10 @@ export function CatalogView({ defaultType }: { defaultType: VehicleType }) {
                   </span>
                   <button
                     disabled={page >= data.pagination.totalPages}
-                    onClick={() => setPage((p) => p + 1)}
+                    onClick={() => {
+                      setPage((p) => p + 1);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
                     className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-40"
                   >
                     {t.catalog.next}

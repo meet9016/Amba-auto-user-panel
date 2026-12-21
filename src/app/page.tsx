@@ -62,6 +62,10 @@ export default function HomePage() {
 
   const activeBanner = banners[bannerIdx % banners.length];
   const trustContent = data?.contents?.find((c) => c.key === "hero_trust_strip");
+  const carCount =
+    data?.availableCounts?.find((c) => c.type === "CAR")?._count?._all ?? null;
+  const bikeCount =
+    data?.availableCounts?.find((c) => c.type === "BIKE")?._count?._all ?? null;
   const translatedBannerTitle = useTranslatedText(activeBanner.title);
   const translatedBannerSubtitle = useTranslatedText(activeBanner.subtitle);
   const translatedBannerBadge = useTranslatedText(activeBanner.badgeText);
@@ -226,6 +230,35 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
+
+            {/* Quick Category Pills */}
+            <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs">
+              <span className="font-medium text-slate-500">{t.home.quickBrowse}</span>
+              <Link
+                href="/cars"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <Car className="h-3.5 w-3.5 text-blue-600" />
+                {t.navbar.usedCars}
+                {carCount !== null && (
+                  <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] text-slate-600">
+                    {t.home.availableReady(carCount)}
+                  </span>
+                )}
+              </Link>
+              <Link
+                href="/bikes"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
+              >
+                <Bike className="h-3.5 w-3.5 text-amber-600" />
+                {t.navbar.usedBikes}
+                {bikeCount !== null && (
+                  <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] text-slate-600">
+                    {t.home.availableReady(bikeCount)}
+                  </span>
+                )}
+              </Link>
+            </div>
           </form>
         </div>
       </section>
@@ -298,9 +331,16 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {(data?.featuredCars ?? []).slice(0, 3).map((car) => (
-            <VehicleCard key={car.id} vehicle={car} />
-          ))}
+          {!data
+            ? [1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-80 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
+                />
+              ))
+            : data.featuredCars.slice(0, 3).map((car) => (
+                <VehicleCard key={car.id} vehicle={car} />
+              ))}
         </div>
       </section>
 
@@ -323,9 +363,16 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {(data?.featuredBikes ?? []).slice(0, 3).map((bike) => (
-            <VehicleCard key={bike.id} vehicle={bike} />
-          ))}
+          {!data
+            ? [1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-80 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
+                />
+              ))
+            : data.featuredBikes.slice(0, 3).map((bike) => (
+                <VehicleCard key={bike.id} vehicle={bike} />
+              ))}
         </div>
       </section>
 

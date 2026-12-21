@@ -27,6 +27,11 @@ export interface Translations {
     dealerFallback: string;
     vehicleFallback: string;
     prospectiveBuyer: string;
+    showPassword: string;
+    hidePassword: string;
+    copyLink: string;
+    linkCopied: string;
+    clearSearch: string;
   };
   enums: {
     vehicleStatus: {
@@ -151,6 +156,8 @@ export interface Translations {
     ctaTitle: string;
     ctaDesc: string;
     sendEnquiry: string;
+    availableReady: (count: number) => string;
+    quickBrowse: string;
   };
   catalog: {
     loadingCars: string;
@@ -203,6 +210,8 @@ export interface Translations {
     emptyTitle: string;
     emptySubtitle: string;
     clearAllFilters: string;
+    switchToCars: string;
+    switchToBikes: string;
   };
   vehicleDetail: {
     notFound: string;
@@ -247,6 +256,9 @@ export interface Translations {
     enquiryFailed: string;
     sendEnquiryBtn: string;
     enquirySubjectDefault: (title: string) => string;
+    prevPhoto: string;
+    nextPhoto: string;
+    signInRequiredNote: string;
   };
   auth: {
     customerSignIn: string;
@@ -303,6 +315,9 @@ export interface Translations {
     city: string;
     profileUpdated: string;
     saveChanges: string;
+    confirmCancelPrompt: string;
+    confirmYes: string;
+    confirmKeep: string;
   };
   wishlistPage: {
     unauthTitle: string;

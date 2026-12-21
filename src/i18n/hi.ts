@@ -27,6 +27,11 @@ export const hi: Translations = {
     dealerFallback: "डीलर",
     vehicleFallback: "वाहन",
     prospectiveBuyer: "इच्छुक खरीदार",
+    showPassword: "पासवर्ड दिखाएं",
+    hidePassword: "पासवर्ड छिपाएं",
+    copyLink: "लिंक कॉपी करें",
+    linkCopied: "कॉपी हो गया!",
+    clearSearch: "खोज साफ़ करें",
   },
   enums: {
     vehicleStatus: {
@@ -157,6 +162,8 @@ export const hi: Translations = {
     ctaDesc:
       "हमें पूछताछ भेजें और हमारे शोरूम में उपयुक्त प्रमाणित वाहन आते ही हमारे निरीक्षण विशेषज्ञ आपको सूचित करेंगे।",
     sendEnquiry: "पूछताछ भेजें",
+    availableReady: (count) => `${count} उपलब्ध`,
+    quickBrowse: "त्वरित देखें:",
   },
   catalog: {
     loadingCars: "कारें लोड हो रही हैं...",
@@ -211,6 +218,8 @@ export const hi: Translations = {
     emptyTitle: "आपके चुने गए फ़िल्टर से कोई वाहन मेल नहीं खाता",
     emptySubtitle: "कुछ फ़िल्टर हटाकर देखें या कोई अन्य मॉडल खोजें।",
     clearAllFilters: "सभी फ़िल्टर साफ़ करें",
+    switchToCars: "कारें",
+    switchToBikes: "बाइक",
   },
   vehicleDetail: {
     notFound: "वाहन नहीं मिला",
@@ -257,6 +266,9 @@ export const hi: Translations = {
     enquiryFailed: "पूछताछ सबमिट नहीं की जा सकी",
     sendEnquiryBtn: "पूछताछ भेजें",
     enquirySubjectDefault: (title) => `${title} के बारे में पूछताछ`,
+    prevPhoto: "पिछली फ़ोटो",
+    nextPhoto: "अगली फ़ोटो",
+    signInRequiredNote: "अपनी मुफ्त बुकिंग सबमिट और ट्रैक करने के लिए त्वरित साइन इन आवश्यक है।",
   },
   auth: {
     customerSignIn: "ग्राहक साइन इन",
@@ -313,6 +325,9 @@ export const hi: Translations = {
     city: "शहर",
     profileUpdated: "प्रोफ़ाइल सफलतापूर्वक अपडेट हो गई!",
     saveChanges: "परिवर्तन सहेजें",
+    confirmCancelPrompt: "बुकिंग रद्द करें?",
+    confirmYes: "हां, रद्द करें",
+    confirmKeep: "रखें",
   },
   wishlistPage: {
     unauthTitle: "आपकी सहेजी गई विशलिस्ट",

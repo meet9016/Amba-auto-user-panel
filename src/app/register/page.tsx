@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { UserPlus } from "lucide-react";
+import { Eye, EyeOff, UserPlus } from "lucide-react";
 import { Input } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -33,6 +33,7 @@ export default function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors<RegisterField>>({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const validateField = (field: RegisterField, value: string): string | undefined => {
     switch (field) {
@@ -162,10 +163,21 @@ export default function RegisterPage() {
 
           <Input
             label={t.auth.password}
-            type="password"
+            type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             required
             hint={t.auth.passwordHint}
+            rightElement={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? t.common.hidePassword : t.common.showPassword}
+                title={showPassword ? t.common.hidePassword : t.common.showPassword}
+                className="text-slate-400 transition hover:text-slate-600"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            }
             value={form.password}
             error={fieldErrors.password}
             onChange={(e) => handleFieldChange("password", e.target.value)}

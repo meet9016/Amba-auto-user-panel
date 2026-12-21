@@ -27,6 +27,11 @@ export const kn: Translations = {
     dealerFallback: "ಡೀಲರ್",
     vehicleFallback: "ವಾಹನ",
     prospectiveBuyer: "ಆಸಕ್ತ ಖರೀದಿದಾರ",
+    showPassword: "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ",
+    hidePassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ",
+    copyLink: "ಲಿಂಕ್ ಕಾಪಿ ಮಾಡಿ",
+    linkCopied: "ಕಾಪಿ ಆಗಿದೆ!",
+    clearSearch: "ಹುಡುಕಾಟ ತೆರವುಗೊಳಿಸಿ",
   },
   enums: {
     vehicleStatus: {
@@ -157,6 +162,8 @@ export const kn: Translations = {
     ctaDesc:
       "ನಮಗೆ ವಿಚಾರಣೆ ಕಳುಹಿಸಿ, ನಿಮ್ಮ ಆಯ್ಕೆಗೆ ಸರಿಹೊಂದುವ ಪ್ರಮಾಣೀಕೃತ ವಾಹನ ನಮ್ಮ ಶೋರೂಂಗೆ ಬಂದ ತಕ್ಷಣ ನಮ್ಮ ತಜ್ಞರು ನಿಮಗೆ ತಿಳಿಸುತ್ತಾರೆ.",
     sendEnquiry: "ವಿಚಾರಣೆ ಕಳುಹಿಸಿ",
+    availableReady: (count) => `${count} ಲಭ್ಯವಿದೆ`,
+    quickBrowse: "ತ್ವರಿತವಾಗಿ ನೋಡಿ:",
   },
   catalog: {
     loadingCars: "ಕಾರುಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ...",
@@ -211,6 +218,8 @@ export const kn: Translations = {
     emptyTitle: "ನಿಮ್ಮ ಆಯ್ಕೆಯ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ವಾಹನಗಳು ಹೊಂದಾಣಿಕೆಯಾಗುತ್ತಿಲ್ಲ",
     emptySubtitle: "ದಯವಿಟ್ಟು ಕೆಲವು ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ ಅಥವಾ ಬೇರೆ ಮಾಡೆಲ್ ಹುಡುಕಿ.",
     clearAllFilters: "ಎಲ್ಲಾ ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ",
+    switchToCars: "ಕಾರುಗಳು",
+    switchToBikes: "ಬೈಕ್‌ಗಳು",
   },
   vehicleDetail: {
     notFound: "ವಾಹನ ಕಂಡುಬಂದಿಲ್ಲ",
@@ -257,6 +266,9 @@ export const kn: Translations = {
     enquiryFailed: "ವಿಚಾರಣೆಯನ್ನು ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
     sendEnquiryBtn: "ವಿಚಾರಣೆ ಕಳುಹಿಸಿ",
     enquirySubjectDefault: (title) => `${title} ಬಗ್ಗೆ ವಿಚಾರಣೆ`,
+    prevPhoto: "ಹಿಂದಿನ ಫೋಟೋ",
+    nextPhoto: "ಮುಂದಿನ ಫೋಟೋ",
+    signInRequiredNote: "ನಿಮ್ಮ ಉಚಿತ ಬುಕಿಂಗ್ ಸಲ್ಲಿಸಲು ಮತ್ತು ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ತ್ವರಿತ ಸೈನ್ ಇನ್ ಅಗತ್ಯವಿದೆ.",
   },
   auth: {
     customerSignIn: "ಗ್ರಾಹಕ ಸೈನ್ ಇನ್",
@@ -314,6 +326,9 @@ export const kn: Translations = {
     city: "ನಗರ",
     profileUpdated: "ಪ್ರೊಫೈಲ್ ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ!",
     saveChanges: "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ",
+    confirmCancelPrompt: "ಬುಕಿಂಗ್ ರದ್ದುಮಾಡಬೇಕೇ?",
+    confirmYes: "ಹೌದು, ರದ್ದುಮಾಡಿ",
+    confirmKeep: "ಇರಿಸಿ",
   },
   wishlistPage: {
     unauthTitle: "ನಿಮ್ಮ ಉಳಿಸಿದ ವಿಶ್‌ಲಿಸ್ಟ್",
